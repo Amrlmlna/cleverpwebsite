@@ -133,6 +133,7 @@ export default function FinalCTA() {
              <Link href="/" className="hover:text-white transition-colors">Beranda</Link>
              <Link href="/blog" className="hover:text-white transition-colors">Blog & Tips Karir</Link>
              <Link href="/support" className="hover:text-white transition-colors">Bantuan</Link>
+             <Link href="/terms" className="hover:text-white transition-colors">Syarat &amp; Ketentuan</Link>
           </div>
 
           {/* Stay in Touch & Socials (Right side) */}
