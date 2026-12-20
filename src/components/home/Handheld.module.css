@@ -1,0 +1,314 @@
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1440/900;
+  overflow: clip;
+  pointer-events: none;
+}
+.window {
+  position: absolute;
+  inset: 35.111% 2.778% 0;
+  mask: url("/home/sky-window.svg") center / 100% 100% no-repeat;
+  background: linear-gradient(165deg, #88c1fb 24%, #aedafa 68%, #e6edf7);
+}
+.clouds {
+  position: absolute;
+  inset: 0 -4% -6%;
+  background: url("/home/sky.jpg") center bottom / 100% 87% no-repeat;
+  mask-image: linear-gradient(transparent 13%, black 39%);
+  transform: translate3d(0, var(--cloud-y, 0px), 0);
+}
+.holder {
+  position: absolute;
+  top: 23%;
+  left: 32.014%;
+  width: 45.278%;
+  aspect-ratio: 2/3;
+  transform-origin: top left;
+  transform: translate3d(0, calc(var(--phone-y, 0px) + var(--lean, 0px)), 0)
+    rotate(calc(-6deg + var(--tilt, 0deg)));
+}
+.photo {
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.screen {
+  position: absolute;
+  left: 18.87%;
+  top: 3.047%;
+  width: 49.94%;
+  height: 72.67%;
+  background: var(--soft);
+  border-radius: 10.44% / 4.78%;
+  overflow: hidden;
+  pointer-events: auto;
+  display: block;
+  container-type: inline-size;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.screen:focus-visible {
+  outline-offset: -5px;
+}
+.camera {
+  position: absolute;
+  z-index: 1;
+  top: 1%;
+  left: 48.38%;
+  width: 4.96%;
+  aspect-ratio: 1;
+  background: #08090b;
+  border-radius: 50%;
+}
+.content {
+  display: block;
+  position: absolute;
+  inset: 0;
+  padding: 15cqw 7cqw 0;
+  font:
+    500 5.3cqw/1.36 var(--body),
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.logo {
+  position: absolute;
+  top: 38.17%;
+  left: 24.24%;
+  width: 51.62%;
+}
+.logo svg {
+  display: block;
+  width: 100%;
+}
+.bar,
+.next,
+.tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+}
+.bar {
+  font: 800 7cqw/1.2 var(--display);
+  letter-spacing: -0.06em;
+}
+.bar svg {
+  width: 11cqw;
+}
+.progress {
+  display: flex;
+  gap: 2cqw;
+  margin: 9cqw 0 8cqw;
+}
+.progress span {
+  height: 1.3cqw;
+  background: #282b4a22;
+  flex: 1;
+  border-radius: 1cqw;
+}
+.progress [data-lit="true"] {
+  background: var(--ink);
+}
+.caption {
+  display: block;
+  font: 800 8cqw/1.2 var(--display);
+  letter-spacing: -0.04em;
+}
+.preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3cqw;
+  margin-top: 5cqw;
+  padding: 6cqw;
+  background: white;
+  border-radius: 6cqw;
+  box-shadow: 0 2cqw 4cqw #282b4a12;
+  overflow: hidden;
+}
+.preview > span:not(.tag) {
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.preview strong {
+  font: 800 6.9cqw/1.18 var(--display);
+  letter-spacing: -0.04em;
+}
+.preview > svg {
+  width: 13cqw;
+  height: 13cqw;
+  padding: 2.5cqw;
+  border-radius: 4cqw;
+  background: #ffdf91;
+}
+.tag {
+  font-size: 4.9cqw;
+  background: #deffb2;
+  border-radius: 9cqw;
+  padding: 2cqw 4cqw;
+}
+.next {
+  position: absolute;
+  top: 151cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 30cqw;
+  padding: 3cqw 6cqw;
+  background: var(--ink);
+  color: white;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.next svg,
+.tag svg {
+  height: 6cqw;
+  width: 6cqw;
+}
+.screen:hover .next {
+  background: #414971;
+}
+@media (max-width: 760px) {
+  .stage {
+    aspect-ratio: 390/563;
+  }
+  .window {
+    inset: 43.16% 3.59% 0;
+    mask-image: url("/home/sky-window-small.svg");
+  }
+  .clouds {
+    background-size: auto 88%;
+    background-position: right bottom;
+  }
+  .holder {
+    top: 42.984%;
+    left: 6.154%;
+    width: 81.54%;
+    transform: translate3d(0, calc(var(--phone-y, 0px) + var(--lean, 0px)), 0)
+      rotate(calc(-5deg + var(--tilt, 0deg)));
+  }
+  .content {
+    font-size: 6.15cqw;
+  }
+  .next {
+    top: 158cqw;
+    font-size: 7cqw;
+  }
+  .preview {
+    gap: 2.25cqw;
+    padding: 5cqw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clouds {
+    animation: breeze 18s ease-in-out infinite alternate;
+  }
+  .window {
+    animation: open-sky 0.85s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
+  }
+  .holder {
+    animation: lift 0.95s 0.08s cubic-bezier(0.16, 0.87, 0.23, 1) backwards;
+  }
+  .logo path {
+    stroke-dasharray: 1;
+    animation: write 0.6s 0.65s ease-out backwards;
+  }
+  .logo path:nth-child(n + 3) {
+    animation-delay: 1.12s;
+  }
+  .logo + .next {
+    animation: slide 0.35s 1.32s backwards;
+  }
+  .preview,
+  .caption {
+    animation: slide 0.38s cubic-bezier(0.18, 0.78, 0.23, 1) backwards;
+  }
+  .preview {
+    animation-delay: 0.09s;
+  }
+  .preview > * {
+    animation: slide 0.36s 0.15s ease-out backwards;
+  }
+  .preview .scan {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1cqw;
+    background: #63ad47;
+    box-shadow: 0 0 6cqw #83d168;
+    animation: scan 1.25s 0.32s ease-in-out both;
+  }
+  .progress span,
+  .next {
+    transition: background 0.25s;
+  }
+  .next svg {
+    animation: nudge 1.6s 1.2s ease-in-out 2;
+  }
+}
+@keyframes write {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes open-sky {
+  from {
+    clip-path: inset(65% 35% 24% 35% round 60px);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+@keyframes lift {
+  from {
+    translate: 0 26vh;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes slide {
+  from {
+    translate: 0 7cqw;
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes scan {
+  from {
+    top: 0;
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+@keyframes nudge {
+  50% {
+    translate: 2cqw 0;
+  }
+}
+
+@keyframes breeze {
+  from {
+    translate: -2% 0;
+  }
+  to {
+    translate: 2% 0;
+  }
+}

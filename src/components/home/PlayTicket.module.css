@@ -1,0 +1,124 @@
+.ticket {
+  --notch: clamp(13px, 1.6vw, 23px);
+  margin: 4px auto 51px;
+  width: min(1250px, 100% - 24px);
+  color: #282b4a;
+  background: #ffdf91;
+  border-radius: 24px;
+  box-shadow: 0 9px 18px #282b4a1b;
+  position: relative;
+  font:
+    400 clamp(16px, 1.45vw, 20px)/1.45 var(--body),
+    sans-serif;
+  text-align: center;
+}
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  width: calc(2 * var(--notch));
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #fff3e6;
+}
+.ticket::before {
+  left: calc(-1 * var(--notch));
+}
+.ticket::after {
+  right: calc(-1 * var(--notch));
+}
+.body {
+  margin: 0 auto;
+  padding: 42px 24px;
+  min-height: 337px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 28px;
+  box-sizing: border-box;
+}
+.body :is(h2, p, blockquote) {
+  margin: 0;
+}
+.body h2 {
+  font:
+    800 clamp(39px, 4.1vw, 59px)/1.12 var(--display),
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.body p {
+  text-wrap: balance;
+}
+.body a,
+.rating {
+  font-weight: 600;
+}
+.body a {
+  background: #282b4a;
+  color: white;
+  border-radius: 999px;
+  padding: 16px clamp(14px, 4vw, 26px);
+  font-size: clamp(14px, 4vw, 16px);
+  text-decoration: none;
+}
+.body a:focus-visible {
+  outline: 3px solid #282b4a;
+  outline-offset: 4px;
+}
+.body a:hover {
+  text-decoration: underline;
+}
+.reviews {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.reviews p {
+  font-weight: 600;
+  font-size: 16px;
+}
+.reviews blockquote {
+  background: #fff3e6;
+  border-radius: 16px;
+  padding: 18px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 960px) {
+  .ticket {
+    width: min(1250px, 87%);
+  }
+  .body {
+    width: 67%;
+    border-inline: 2px dashed #9a5e115c;
+  }
+  .reviews {
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  }
+  .reviews p {
+    grid-column: 1 / -1;
+  }
+}
+.check,
+.pencil {
+  display: none;
+}
+@media (min-width: 960px) {
+  .check,
+  .pencil {
+    display: block;
+    position: absolute;
+    top: 50%;
+    width: 10%;
+    transform: translateY(-50%);
+  }
+  .check {
+    left: 3%;
+  }
+  .pencil {
+    right: 3%;
+  }
+}

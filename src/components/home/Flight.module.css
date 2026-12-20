@@ -1,0 +1,85 @@
+.launch,
+.landing,
+.flight {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.launch {
+  left: 77.15%;
+  top: 37.4%;
+  width: 18.15%;
+}
+.landing {
+  width: 11.4%;
+  right: 21.6%;
+  bottom: 46%;
+}
+.flight {
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  display: none;
+}
+[data-flying] .flight {
+  display: block;
+}
+[data-flying] .launch,
+[data-flying] .landing {
+  visibility: hidden;
+}
+.glider {
+  display: block;
+  width: 160px;
+  position: absolute;
+  left: -80px;
+  top: -50px;
+}
+.glider img,
+.launch img,
+.landing img {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 760px) {
+  .glider {
+    top: -75.43px;
+  }
+  .launch {
+    left: 76%;
+    top: 0;
+    margin-top: 25%;
+    width: 18%;
+  }
+  .landing {
+    width: 25%;
+    bottom: 34%;
+    right: 10%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glider {
+    animation: launch 0.85s 0.35s cubic-bezier(0.13, 0.72, 0.18, 1) backwards;
+  }
+  .glider img {
+    animation: glide 3.6s ease-in-out infinite;
+  }
+}
+@keyframes launch {
+  from {
+    transform: translate(-75%, 45%) scale(0.45) rotate(21deg);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(3%, -5%) scale(1.03) rotate(-4deg);
+    opacity: 1;
+  }
+}
+@keyframes glide {
+  50% {
+    transform: translate(-1.5%, -5%) rotate(-1.7deg);
+  }
+}

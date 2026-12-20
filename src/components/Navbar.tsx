@@ -72,11 +72,11 @@ export default function Navbar() {
             <BookOpen size={16} /> Guides
           </Link>
           <Link href="/support" className={`flex items-center gap-2 text-sm font-medium transition-colors hover:text-brand-accent ${isScrolled || isDarkPage ? "text-neutral-300" : "text-brand-neutral"}`}>
-            <LifeBuoy size={16} /> Support
+            <LifeBuoy size={16} /> Bantuan
           </Link>
-          <a href="#features" className={`flex items-center gap-2 text-sm font-medium transition-colors hover:text-brand-accent ${isScrolled || isDarkPage ? "text-neutral-300" : "text-brand-neutral"}`}>
-            <FileText size={16} /> Templates
-          </a>
+          <Link href="/#fitur" className={`flex items-center gap-2 text-sm font-medium transition-colors hover:text-brand-accent ${isScrolled || isDarkPage ? "text-neutral-300" : "text-brand-neutral"}`}>
+            <FileText size={16} /> Fitur
+          </Link>
         </div>
 
         {/* CTA */}

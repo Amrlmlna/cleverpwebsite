@@ -2,8 +2,8 @@ export const siteConfig = {
   name: "CleverCV",
   url: "https://clevercv.site",
   description:
-    "Buat CV ATS Friendly dalam hitungan menit. Tembus seleksi HRD dengan mudah menggunakan template cerdas dari CleverCV.",
-  title: "CleverCV | Kejar karir impian kamu dengan lebih mudah",
+    "Simpan pengalaman di Career Bank, sesuaikan CV dengan screenshot lowongan, edit draf, unduh PDF, dan pantau lamaranmu di CleverCV.",
+  title: "CleverCV | Buat CV dengan AI untuk Tiap Lowongan",
   ogImage: "/og-default.png",
   author: "Amirul",
   creator: "CleverCV",
