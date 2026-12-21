@@ -58,6 +58,10 @@ test("CleverCV landing page walkthrough and controls", async (t) => {
       ),
     ),
   );
+  const { openPage } = require("../src/lib/analytics/browser.ts");
+  const captures = [];
+  w.fetch = async (_, options) => captures.push(JSON.parse(options.body));
+  openPage({ page: "home" });
   const screen = "[data-handheld] button";
   assert(find("[data-plane=launch]"));
   assert(find("[data-handheld] svg path"));
@@ -168,6 +172,7 @@ test("CleverCV landing page walkthrough and controls", async (t) => {
     if (ms >= 2500) timers.push(fn);
     return 0;
   };
+  const manualCount = captures.length;
   act(() => root.render(React.createElement(Journey)));
   for (const label of ["Admin Penjualan", "Career Bank", "Dina Putri"]) {
     act(() => {
@@ -175,6 +180,32 @@ test("CleverCV landing page walkthrough and controls", async (t) => {
     });
     assert(find(screen).textContent.includes(label));
   }
+  assert.equal(captures.length, manualCount, "autoplay must never count as an interaction");
+  const actions = captures.map((x) => x.action);
+  assert.deepEqual(
+    actions.filter((x) => x.placement === "phone").map((x) => x.action),
+    ["next", "next", "next", "previous", "next", "previous", "next"],
+  );
+  assert.deepEqual(
+    actions.filter((x) => x.placement === "role").map((x) => x.action),
+    ["customer_service", "sales_admin", "customer_service"],
+  );
+  assert.deepEqual(
+    actions.filter((x) => x.placement === "editor").map((x) => x.action),
+    ["edit", "save", "edit", "cancel", "reset"],
+  );
+  assert.deepEqual(
+    actions.filter((x) => x.event === "feature_demo_interacted").map((x) => x.placement),
+    ["import", "import", "template", "template", "tracker", "tracker"],
+  );
+  assert.deepEqual(
+    actions.filter((x) => x.event === "plan_compared").map((x) => x.placement),
+    ["free", "pro"],
+  );
+  assert.equal(actions.filter((x) => x.event === "demo_opened").length, 1);
+  assert(!JSON.stringify(captures).includes("secara langsung"));
+  const { envelope } = require("../src/lib/analytics/schema.ts");
+  for (const payload of captures) envelope.parse(payload);
   assert.equal(timers.length, 0);
   click(screen);
   assert.match(find(screen).textContent, /Coba di sini/);

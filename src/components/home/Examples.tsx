@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/browser";
 import { BriefcaseBusiness, Check, CirclePlay } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 
@@ -24,6 +25,7 @@ export function Demo() {
         onClick={() => {
           setActive(true);
           dialog.current?.showModal();
+          track({ event: "demo_opened", placement: "hero" });
         }}
       >
         <Image src="/home/demo.png" width={68} height={68} alt="" />
@@ -142,7 +144,15 @@ export function Journey({ children }: { children: React.ReactNode }) {
             label="Posisi Dina"
             values={jobs.map((j) => j[0])}
             selected={role}
-            onChange={select}
+            onChange={(i) => {
+              if (i === role) return;
+              select(i);
+              track({
+                event: "career_demo_interacted",
+                placement: "role",
+                action: i ? "customer_service" : "sales_admin",
+              });
+            }}
           />
           <aside data-reveal="note" className={s.note}>
             <Image src="/home/clip.png" width={54} height={103} alt="" />
@@ -204,7 +214,11 @@ export function Plans() {
           label="Pilihan akses"
           values={["Gratis", "CleverCV Pro"]}
           selected={choice}
-          onChange={choose}
+          onChange={(i) => {
+            if (i === choice) return;
+            choose(i);
+            track({ event: "plan_compared", placement: i ? "pro" : "free" });
+          }}
         />
         <div aria-live="polite">
           <h2 data-reveal="title" key={choice}>
@@ -218,7 +232,12 @@ export function Plans() {
               </li>
             ))}
           </ul>
-          <a data-reveal="control" className={s.action} href={play}>
+          <a
+            data-reveal="control"
+            className={s.action}
+            data-download={choice ? "pro" : "free"}
+            href={play}
+          >
             {choice ? "Lihat paket di aplikasi ↗" : "Mulai gratis ↗"}
           </a>
         </div>

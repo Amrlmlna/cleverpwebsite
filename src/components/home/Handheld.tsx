@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/browser";
 import Image from "next/image";
 import { BriefcaseBusiness, Check, ChevronRight, FileText, ScanLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +21,11 @@ export default function Handheld({ role, task, sentence }: Props) {
   function advance(delta: number) {
     interacted.current = true;
     setDirection(delta);
+    track({
+      event: "career_demo_interacted",
+      placement: "phone",
+      action: delta > 0 ? "next" : "previous",
+    });
     setStep((current) => (current + delta + screens.length) % screens.length);
   }
 

@@ -47,6 +47,25 @@ for (const file of [
     assert(!doc.querySelector("link[rel=canonical]"));
     assert(!meta("og:url"));
   } else {
+    const downloads = [...doc.querySelectorAll("a[data-download]")];
+    const expected = ["nav", "mobile_nav"];
+    if (path === "/") expected.push("hero", "hero_qr", "closing", "closing_qr", "pro");
+    if (path.startsWith("/blog/")) {
+      expected.push("article");
+      assert.equal(doc.querySelector("article[data-slug]")?.dataset.slug, path.slice(6));
+    }
+    if (path === "/support") {
+      expected.push("support");
+      assert(doc.querySelector('a[data-contact][href^="mailto:"]'));
+    }
+    assert.deepEqual(
+      downloads.map((a) => a.dataset.download).sort(),
+      expected.sort(),
+      path + " download placements",
+    );
+    for (const link of downloads)
+      assert.equal(new URL(link.href).searchParams.get("id"), "com.clevermaster.app");
+    assert(!doc.querySelector("#reviews a[data-download]"));
     assert.equal(doc.documentElement.lang, "id");
     assert.equal(doc.querySelectorAll("link[rel=canonical]").length, 1);
     assert.equal(new URL(meta("og:url")).href, url);
@@ -94,6 +113,8 @@ for (const file of [
     if (page["@type"] === "FAQPage") {
       const details = [...doc.querySelectorAll("details[name=faq],details[name=pertanyaan]")];
       assert(details.length);
+      assert(details.every((d) => d.dataset.topic));
+      assert.equal(new Set(details.map((d) => d.dataset.topic)).size, details.length);
       assert.deepEqual(
         page.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]),
         details.map((d) => [

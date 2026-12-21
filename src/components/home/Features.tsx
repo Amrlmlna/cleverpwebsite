@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics/browser";
 import { useState } from "react";
 import Words from "./Words";
 import Image from "next/image";
@@ -9,6 +10,7 @@ import styles from "./Features.module.css";
 
 const examples = [
   {
+    id: "import" as const,
     sticker: "folder",
     Preview: ImportPreview,
     initial: [
@@ -23,6 +25,7 @@ const examples = [
     ],
   },
   {
+    id: "template" as const,
     sticker: "paperclip",
     Preview: Templates,
     initial: ["CV dua kolom", "Ganti tampilan PDF tanpa mengubah isi CV.", "Pilih satu kolom"],
@@ -33,6 +36,7 @@ const examples = [
     ],
   },
   {
+    id: "tracker" as const,
     sticker: "clock",
     Preview: Tracker,
     initial: [
@@ -120,7 +124,14 @@ function Feature({ example }: { example: (typeof examples)[number] }) {
           <Words>{body}</Words>
         </p>
       </div>
-      <button data-reveal="control" className={s.action} onClick={() => setActive(!active)}>
+      <button
+        data-reveal="control"
+        className={s.action}
+        onClick={() => {
+          setActive(!active);
+          track({ event: "feature_demo_interacted", placement: example.id, active: !active });
+        }}
+      >
         {action}
         <Icon aria-hidden size={16} />
       </button>
