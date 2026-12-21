@@ -53,7 +53,7 @@ function formatArticle(raw: Record<string, unknown>): Article {
     title: raw.title as string,
     description: (raw.description as string) ?? "",
     date: hasDate ? `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "",
-    dateISO: hasDate ? d.toISOString().slice(0, 10) : "",
+    dateISO: hasDate ? d.toISOString() : "",
     author: (raw.author as string) ?? "Tim CleverCV",
     role: (raw.authorRole as string) ?? "Clever Labs",
     category: (raw.category as string) ?? "Tips Karir",
