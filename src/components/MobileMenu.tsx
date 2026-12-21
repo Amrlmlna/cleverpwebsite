@@ -9,7 +9,7 @@ export function Menu({ home = false }: { home?: boolean }) {
   const menu = useRef<HTMLDetailsElement>(null);
   return (
     <div className={s.mobile}>
-      <a className={s.action} href={play}>
+      <a className={s.action} data-download="mobile_nav" href={play}>
         Unduh ↗
       </a>
       <details

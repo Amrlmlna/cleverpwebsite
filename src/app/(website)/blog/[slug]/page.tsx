@@ -65,7 +65,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <ArrowLeft size={18} aria-hidden />
           Semua artikel
         </Link>
-        <article>
+        <article data-slug={article.slug}>
           <header className={s.reader}>
             <div>
               <p className={s.meta}>
@@ -96,7 +96,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </article>
         <aside className={s.cta}>
           <h2>Sesuaikan CV dengan lowonganmu.</h2>
-          <a href={siteConfig.links.playStore} className={p.button}>
+          <a data-download="article" href={siteConfig.links.playStore} className={p.button}>
             Unduh di Google Play ↗
           </a>
         </aside>

@@ -33,6 +33,7 @@ function Download({ hero = false }: { hero?: boolean }) {
       className={s.action}
       href={listing}
       data-cta="google-play"
+      data-download={hero ? "hero" : "closing"}
     >
       <span aria-hidden="true">▶</span> Unduh di Google Play
     </a>
@@ -40,7 +41,13 @@ function Download({ hero = false }: { hero?: boolean }) {
 }
 function QR({ closing = false }) {
   return (
-    <a data-reveal={closing ? "control" : "hero"} href={listing} className={s.qr} data-qr="">
+    <a
+      data-reveal={closing ? "control" : "hero"}
+      href={listing}
+      className={s.qr}
+      data-qr=""
+      data-download={closing ? "closing_qr" : "hero_qr"}
+    >
       <span>
         {closing ? "atau pindai untuk mengunduh di HP" : "Pindai untuk unduh di Google Play"}
       </span>
@@ -159,8 +166,8 @@ export default function Home() {
             />
           </div>
           <div>
-            {faq.map(([q, a], i) => (
-              <details data-reveal="faq" key={q} name="faq" open={i === 0}>
+            {faq.map(([q, a, , , topic], i) => (
+              <details data-topic={topic} data-reveal="faq" key={q} name="faq" open={i === 0}>
                 <summary>{q}</summary>
                 <p>{a}</p>
               </details>

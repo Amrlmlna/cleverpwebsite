@@ -15,6 +15,7 @@ const topics = [
     "Buka menu profil di aplikasi atau kirim permintaan penghapusan akun ke tim Clever Labs melalui email di halaman ini.",
     "/privacy#section-9",
     "Baca kebijakan privasi",
+    "delete_account",
   ],
 ];
 export default async function SupportPage() {
@@ -37,8 +38,8 @@ export default async function SupportPage() {
       <div className={s.support}>
         <section>
           <h2>Pertanyaan umum</h2>
-          {topics.map(([q, a, href, label]) => (
-            <details key={q} name="pertanyaan">
+          {topics.map(([q, a, href, label, topic]) => (
+            <details data-topic={topic} key={q} name="pertanyaan">
               <summary>{q}</summary>
               <p>{a}</p>
               {(!href.startsWith("/blog/") || live.has(href)) && (
@@ -58,13 +59,14 @@ export default async function SupportPage() {
           </p>
           <a
             className={s.textLink}
+            data-contact=""
             href={"mailto:" + TERMS_CONTACT_EMAIL + "?subject=Bantuan%20CleverCV"}
           >
             {TERMS_CONTACT_EMAIL}
             <ArrowUpRight size={18} aria-hidden />
           </a>
           <hr />
-          <a className={s.button} href={siteConfig.links.playStore}>
+          <a className={s.button} data-download="support" href={siteConfig.links.playStore}>
             CleverCV di Google Play ↗
           </a>
         </aside>

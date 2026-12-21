@@ -27,7 +27,7 @@ export default function Navbar({ home = false }: Props) {
       <nav aria-label="Situs">
         <Link href="/blog">Blog</Link>
         <Link href="/support">Bantuan</Link>
-        <a className={s.action} href={siteConfig.links.playStore}>
+        <a className={s.action} data-download="nav" href={siteConfig.links.playStore}>
           Unduh aplikasi ↗
         </a>
       </nav>
