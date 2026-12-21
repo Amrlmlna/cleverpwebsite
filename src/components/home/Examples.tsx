@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/site-config";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import SentenceEditor from "./SentenceEditor";
+import Portfolio from "./Portfolio";
 import Handheld from "./Handheld";
 import { Plane } from "./Flight";
 import s from "./home.module.css";
@@ -60,7 +61,19 @@ function Switch({
   return (
     <div className={s.switcher} data-choice={selected} role="group" aria-label={label}>
       {values.map((value, i) => (
-        <button key={value} aria-pressed={selected === i} onClick={() => onChange(i)}>
+        <button
+          key={value}
+          aria-pressed={selected === i}
+          onClick={() => onChange(i)}
+          onKeyDown={(e) => {
+            const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+            if (!dir) return;
+            e.preventDefault();
+            const next = (i + dir + values.length) % values.length;
+            e.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
+            onChange(next);
+          }}
+        >
           {value}
         </button>
       ))}
@@ -170,13 +183,7 @@ export function Plans() {
   const [choice, choose] = useState(1);
   return (
     <section id="pro" className={s.plans}>
-      <Image
-        key={choice}
-        src={choice ? "/home/pro-folder.png" : "/home/single-column.png"}
-        width={490}
-        height={465}
-        alt=""
-      />
+      <Portfolio pro={choice === 1} />
       <div>
         <Switch
           label="Pilihan akses"

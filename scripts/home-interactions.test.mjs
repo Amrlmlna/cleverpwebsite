@@ -140,7 +140,10 @@ test("CleverCV landing page walkthrough and controls", (t) => {
     click(s);
     assert.equal(find(s).textContent, prev);
   }
-  click("#pro button:first-child");
+  assert.equal(document.querySelectorAll("#pro [data-pro=true] img").length, 3);
+  key("#pro button:nth-child(2)", "ArrowLeft");
+  assert.equal(document.activeElement, find("#pro button:first-child"));
+  assert(find("#pro [data-pro=false]"));
   assert.match(find("#pro").textContent, /Mulai gratis/);
   click("#pro button:nth-child(2)");
   assert.match(find("#pro").textContent, /Lihat paket/);
