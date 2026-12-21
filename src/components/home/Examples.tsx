@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/site-config";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import SentenceEditor from "./SentenceEditor";
+import Words from "./Words";
 import Portfolio from "./Portfolio";
 import Handheld from "./Handheld";
 import { Plane } from "./Flight";
@@ -18,6 +19,7 @@ export function Demo() {
   return (
     <>
       <button
+        data-reveal="hero"
         className={s.demo}
         onClick={() => {
           setActive(true);
@@ -59,7 +61,13 @@ function Switch({
   onChange: (index: number) => void;
 }) {
   return (
-    <div className={s.switcher} data-choice={selected} role="group" aria-label={label}>
+    <div
+      data-reveal="control"
+      className={s.switcher}
+      data-choice={selected}
+      role="group"
+      aria-label={label}
+    >
       {values.map((value, i) => (
         <button
           key={value}
@@ -107,7 +115,7 @@ export function Journey({ children }: { children: React.ReactNode }) {
       <section className={s.example} id="cara">
         <div className={s.job}>
           <BriefcaseBusiness aria-hidden />
-          <div key={role}>
+          <div data-reveal="swap" key={role}>
             <small>Lowongan dari screenshot</small>
             <strong>{name}</strong>
             {task}
@@ -115,17 +123,20 @@ export function Journey({ children }: { children: React.ReactNode }) {
           <b aria-hidden="true">✓</b>
         </div>
         <div className={s.left}>
-          <h2>
-            Satu pengalaman,
-            <br />
-            dua versi CV.
+          <h2 data-reveal="title">
+            <Words>Satu pengalaman,</Words> <br />
+            <Words start={2}>dua versi CV.</Words>
           </h2>
-          <p>
+          <p data-reveal="copy">
             <span>
-              Pilih posisi yang ingin dilamar Dina. Lihat bagaimana CleverCV menyesuaikan isi CV
-              dari catatan yang sama.
+              <Words>
+                Pilih posisi yang ingin dilamar Dina. Lihat bagaimana CleverCV menyesuaikan isi CV
+                dari catatan yang sama.
+              </Words>
             </span>
-            <span>Pilih posisi. Lihat bagian pengalaman Dina yang masuk ke CV.</span>
+            <span>
+              <Words>Pilih posisi. Lihat bagian pengalaman Dina yang masuk ke CV.</Words>
+            </span>
           </p>
           <Switch
             label="Posisi Dina"
@@ -133,21 +144,25 @@ export function Journey({ children }: { children: React.ReactNode }) {
             selected={role}
             onChange={select}
           />
-          <aside className={s.note}>
+          <aside data-reveal="note" className={s.note}>
             <Image src="/home/clip.png" width={54} height={103} alt="" />
             <small>Dari Career Bank</small>Setiap hari aku{" "}
             <mark data-selected={role === 0}>mencatat 40 pesanan di Excel</mark> dan{" "}
             <mark data-selected={role === 1}>menjawab pertanyaan pelanggan lewat WhatsApp</mark>.
           </aside>
         </div>
-        <div className={s.folder}>
-          <article data-role={role} className={s.sheet} aria-live="polite">
+        <div data-reveal="folder" className={s.folder}>
+          <article data-reveal="sheet" data-role={role} className={s.sheet} aria-live="polite">
             <Image src="/home/sticker-clip.png" width={88} height={88} alt="" />
-            <h3>Dina Putri</h3>
-            <p key={name}>{name}</p>
+            <h3 data-reveal="title">
+              <Words>Dina Putri</Words>
+            </h3>
+            <p data-reveal="swap" key={name}>
+              {name}
+            </p>
             <hr />
-            <small>Pengalaman kerja</small>
-            <strong>Staf Toko</strong>
+            <small data-reveal="">Pengalaman kerja</small>
+            <strong data-reveal="">Staf Toko</strong>
             <SentenceEditor
               key={role}
               original={original}
@@ -192,16 +207,18 @@ export function Plans() {
           onChange={choose}
         />
         <div aria-live="polite">
-          <h2 key={choice}>{plans[choice][0]}</h2>
+          <h2 data-reveal="title" key={choice}>
+            <Words>{plans[choice][0]}</Words>
+          </h2>
           <ul key={"benefits-" + choice}>
             {plans[choice].slice(1).map((line) => (
-              <li key={line}>
+              <li data-reveal="benefit" key={line}>
                 <Check aria-hidden />
                 {line}
               </li>
             ))}
           </ul>
-          <a className={s.action} href={play}>
+          <a data-reveal="control" className={s.action} href={play}>
             {choice ? "Lihat paket di aplikasi ↗" : "Mulai gratis ↗"}
           </a>
         </div>

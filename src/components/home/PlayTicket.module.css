@@ -124,3 +124,37 @@
     right: 3%;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .body a {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.25s ease;
+  }
+  .body a:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .ticket[data-stage="in"] :is(.check, .pencil) {
+    animation: stamp 0.72s 0.25s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+  .ticket[data-stage="in"] .pencil {
+    animation-delay: 0.39s;
+    --turn: 19deg;
+  }
+}
+@keyframes stamp {
+  from {
+    filter: blur(6px);
+    scale: 1.32;
+    opacity: 0;
+    rotate: var(--turn, -18deg);
+  }
+  78% {
+    scale: 0.94;
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+  }
+}

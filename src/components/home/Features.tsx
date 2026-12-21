@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Words from "./Words";
 import Image from "next/image";
 import { ArrowRight, ArrowLeftRight, Check, RotateCcw } from "lucide-react";
 import s from "./home.module.css";
@@ -110,16 +111,21 @@ function Feature({ example }: { example: (typeof examples)[number] }) {
   const [title, body, action] = active ? example.result : example.initial;
   const Icon = Preview === Templates ? ArrowLeftRight : active ? RotateCcw : ArrowRight;
   return (
-    <article className={s.card}>
+    <article data-reveal="card" className={s.card}>
       <div aria-live="polite">
-        <h3>{title}</h3>
-        <p>{body}</p>
+        <h3 key={title} data-reveal="title">
+          <Words>{title}</Words>
+        </h3>
+        <p key={body} data-reveal="copy">
+          <Words>{body}</Words>
+        </p>
       </div>
-      <button className={s.action} onClick={() => setActive(!active)}>
+      <button data-reveal="control" className={s.action} onClick={() => setActive(!active)}>
         {action}
         <Icon aria-hidden size={16} />
       </button>
       <div
+        data-reveal="art"
         className={styles.preview}
         data-active={active}
         data-sticker={sticker}
@@ -142,8 +148,14 @@ export default function Features() {
   return (
     <section id="fitur" className={s.features}>
       <div>
-        <h2>Dari CV lama sampai panggilan interview.</h2>
-        <p>Impor data sekali. Pilih tampilan CV, lalu pantau setiap lamaran yang kamu kirim.</p>
+        <h2 data-reveal="title">
+          <Words>Dari CV lama sampai panggilan interview.</Words>
+        </h2>
+        <p data-reveal="copy">
+          <Words>
+            Impor data sekali. Pilih tampilan CV, lalu pantau setiap lamaran yang kamu kirim.
+          </Words>
+        </p>
       </div>
       <div>
         {examples.map((example) => (

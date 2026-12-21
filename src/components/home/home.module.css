@@ -160,6 +160,9 @@
   font-size: min(6.53vw, 94px);
   line-height: 1.065;
 }
+.hero h1 > span {
+  display: block;
+}
 .hero h1::after {
   content: "";
   position: absolute;
@@ -237,10 +240,12 @@
   left: 27%;
   width: 1.55em;
   height: 1.55em;
-  fill: var(--paper);
+  fill: none;
+  background: var(--paper);
+  border-radius: 50%;
   stroke-width: 1.5;
 }
-.demo svg path {
+.demo svg :is(path, polygon) {
   fill: var(--ink);
 }
 .dialog {
@@ -285,7 +290,7 @@
 .left h2 {
   font-size: min(4.3vw, 62px);
 }
-.left > p span + span {
+.left > p > span + span {
   display: none;
 }
 .job {
@@ -663,11 +668,8 @@
   display: flex;
   justify-content: space-between;
 }
-.split summary::after {
-  content: "+";
-}
-.split details[open] summary::after {
-  content: "−";
+.split summary {
+  gap: 1em;
 }
 .split details p {
   padding: 0 5% 1.2em 0;
@@ -817,6 +819,22 @@
     font-size: 13px;
   }
 }
+@media (min-width: 761px) and (max-width: 960px) {
+  .demo img {
+    display: none;
+  }
+  .demo svg {
+    position: static;
+    width: 1.35em;
+    height: 1.35em;
+  }
+  .demo {
+    right: 4.2%;
+    font-size: 13px;
+    padding: 0.65em 0.85em;
+    min-height: 42px;
+  }
+}
 @media (max-width: 760px) {
   .site {
     font-size: 17px;
@@ -869,7 +887,7 @@
   .folder > img,
   .job small,
   .features > div > p,
-  .left > p span:first-child {
+  .left > p > span:first-child {
     display: none;
   }
   .nav .brand {
@@ -990,7 +1008,7 @@
     font-size: clamp(30px, 9.74vw, 42px);
     line-height: 1.1;
   }
-  .left > p span + span {
+  .left > p > span + span {
     display: block;
   }
   .left > p {
@@ -1192,18 +1210,14 @@
   .site :is(.action, .soft, .demo):active:not(:focus-visible) {
     transform: scale(0.97);
   }
-  .hero h1,
-  .intro > p,
-  .intro .action,
-  .demo {
-    animation: arrive 0.56s cubic-bezier(0.18, 0.72, 0.25, 1) backwards;
+  .hero .nav > * {
+    animation: arrive 0.6s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
   }
-  .intro > p {
-    animation-delay: 90ms;
+  .hero .nav > :nth-child(2) {
+    animation-delay: 0.07s;
   }
-  .intro .action,
-  .demo {
-    animation-delay: 150ms;
+  .hero .nav > :nth-child(n + 3) {
+    animation-delay: 0.14s;
   }
   .switcher button {
     transition: color 0.22s;
@@ -1211,16 +1225,9 @@
   .switcher::before {
     transition: transform 0.33s cubic-bezier(0.22, 0.7, 0.2, 1);
   }
-  .plans h2,
-  .plans li,
-  .sheet p {
-    animation: arrive 0.35s ease-out backwards;
-  }
-  .plans li:nth-child(2) {
-    animation-delay: 0.06s;
-  }
-  .plans li:nth-child(3) {
-    animation-delay: 0.12s;
+  .plans li[data-stage="in"] svg {
+    stroke-dasharray: 32;
+    animation: check 0.46s calc(var(--beat) + 0.21s) ease-out backwards;
   }
   .sheet {
     transition: transform 0.46s cubic-bezier(0.2, 0.76, 0.23, 1);
@@ -1229,21 +1236,25 @@
     transform: rotate(-2deg) translateY(-2%);
   }
   .hero h1::after {
-    animation: underline 0.52s 0.5s ease-out backwards;
+    animation: underline 0.52s 0.78s ease-out backwards;
     transform-origin: left;
   }
-  .job > div,
-  .sheet p:has(mark),
   .split details[open] p {
     animation: arrive 0.32s ease-out;
   }
-  .note mark[data-selected="true"],
-  .sheet mark {
+  .note[data-stage="in"] mark[data-selected="true"],
+  .sheet [data-stage="in"] mark {
     animation: highlight 0.48s 0.12s ease-out backwards;
+  }
+  .sheet p:has(mark) {
+    --delay: 0.08s;
+  }
+  .sheet mark {
+    animation-delay: 0.28s;
   }
   .hero::after,
   .folder > img {
-    animation: drift 4.2s ease-in-out infinite;
+    animation: drift 4.2s ease-in-out 3;
   }
   .folder > img {
     animation-delay: -2.1s;
@@ -1273,22 +1284,6 @@
       animation-timeline: view();
       animation-range: entry 0% cover 58%;
     }
-    .left,
-    .folder,
-    .features > div,
-    .plans,
-    .split,
-    .closing {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 37%;
-    }
-    .note,
-    .mascot {
-      animation: float-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 62%;
-    }
   }
 }
 @keyframes underline {
@@ -1300,7 +1295,7 @@
   from {
     opacity: 0.25;
     translate: 0 10px;
-    filter: blur(3px);
+    filter: blur(7px);
   }
   to {
     opacity: 1;
@@ -1336,28 +1331,6 @@
     scale: 1;
   }
 }
-@keyframes reveal {
-  from {
-    opacity: 0.63;
-    translate: 0 20px;
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    filter: blur(0);
-  }
-}
-@keyframes float-in {
-  from {
-    translate: 0 7%;
-    rotate: 3deg;
-  }
-  to {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-}
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   .job {
     animation-range: entry 0% cover 50%;
@@ -1390,6 +1363,91 @@
   .foot nav {
     order: 3;
     width: 100%;
+  }
+}
+
+@keyframes check {
+  from {
+    stroke-dashoffset: 32;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-flying="landed"] .mascot {
+    animation: catch-plane 0.62s cubic-bezier(0.21, 0.78, 0.25, 1);
+    transform-origin: bottom right;
+  }
+  .guide > span:last-child {
+    transition: transform 0.2s ease;
+  }
+  .guide:is(:hover, :focus-visible) > span:last-child {
+    transform: translate(3px, -3px);
+  }
+  .dialog[open]::backdrop {
+    animation: dim 0.24s ease-out;
+  }
+}
+@keyframes catch-plane {
+  38% {
+    transform: translateY(-3%) rotate(1deg);
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+.site main details[name] summary::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-top: 0.36em;
+  flex: none;
+  background: currentColor;
+  clip-path: polygon(
+    44% 0,
+    56% 0,
+    56% 44%,
+    100% 44%,
+    100% 56%,
+    56% 56%,
+    56% 100%,
+    44% 100%,
+    44% 56%,
+    0 56%,
+    0 44%,
+    44% 44%
+  );
+}
+.site main details[name][open] summary::after {
+  transform: rotate(90deg);
+  clip-path: inset(0 44%);
+}
+.site main details[name] summary::-webkit-details-marker {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site main details[name] summary::after {
+    transition:
+      transform 0.28s ease,
+      clip-path 0.2s ease;
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .site main details[name] {
+      interpolate-size: allow-keywords;
+    }
+    .site main details[name]::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size 0.32s cubic-bezier(0.22, 0.72, 0.18, 1),
+        opacity 0.22s,
+        content-visibility 0.32s allow-discrete;
+    }
+    .site main details[name][open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
   }
 }
 

@@ -1,0 +1,291 @@
+/* The observer supplies the cue. Every transition runs to completion in
+   real time, even when the wheel or touch gesture has already stopped. */
+.motion {
+  --settle: cubic-bezier(0.19, 0.78, 0.18, 1);
+  --beat: 0ms;
+}
+.motion [data-word] {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion [data-stage="ready"]:not(:focus-within) {
+    opacity: 0;
+  }
+
+  /* Hero starts in server HTML, independently of hydration. */
+  .motion h1 [data-word] {
+    transform-origin: 15% 100%;
+    animation: headline 0.93s var(--settle) backwards;
+    animation-delay: calc(80ms + var(--word) * 114ms);
+  }
+  .motion p[data-reveal="hero"] [data-word] {
+    animation: ink 0.62s var(--settle) backwards;
+    animation-delay: calc(385ms + var(--word) * 23ms);
+  }
+  .motion :is(a, button)[data-reveal="hero"] {
+    animation: press-in 0.7s 0.77s var(--settle) backwards;
+  }
+  .motion button[data-reveal="hero"] {
+    animation-delay: 0.88s;
+  }
+  .motion [data-qr][data-reveal="hero"] {
+    animation: pin 0.82s 0.44s var(--settle) backwards;
+  }
+
+  .motion [data-stage="ready"][data-reveal="hero"],
+  .motion [data-stage="ready"][data-reveal="hero"] [data-word] {
+    animation: none;
+  }
+  .motion p[data-stage="in"][data-reveal="hero"] [data-word] {
+    animation-delay: calc(var(--word) * 23ms);
+  }
+  .motion :is(a, button)[data-stage="in"][data-reveal="hero"] {
+    animation-delay: 100ms;
+  }
+
+  /* Typography has a short word-by-word lead, followed by the copy. */
+  .motion [data-stage="in"][data-reveal="title"] [data-word] {
+    transform-origin: 10% 94%;
+    animation: headline 0.8s var(--settle) backwards;
+    animation-delay: calc(var(--beat) + var(--word) * 65ms);
+  }
+  .motion [data-stage="in"][data-reveal="copy"] [data-word] {
+    animation: ink 0.59s var(--settle) backwards;
+    animation-delay: calc(var(--beat) + 90ms + var(--word) * 20ms);
+  }
+  .motion [data-stage="in"]:is([data-reveal=""], [data-reveal="swap"]) {
+    animation: ink 0.53s var(--delay, 60ms) var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="control"] {
+    animation: press-in 0.61s calc(var(--beat) + 135ms) var(--settle) backwards;
+  }
+
+  /* Keep text on its own layer. The card surface tilts, the screenshot
+     rises, then the sticker settles on top of it. */
+  .motion [data-reveal="card"] {
+    --angle: -3deg;
+    --side: -14px;
+  }
+  .motion [data-reveal="card"]:nth-child(2) {
+    --angle: 2deg;
+    --side: 0px;
+  }
+  .motion [data-reveal="card"]:nth-child(3) {
+    --angle: 3deg;
+    --side: 14px;
+  }
+  @media (min-width: 761px) {
+    .motion [data-reveal="card"]:nth-child(2) {
+      --beat: 90ms;
+    }
+    .motion [data-reveal="card"]:nth-child(3) {
+      --beat: 180ms;
+    }
+  }
+  .motion [data-stage="in"][data-reveal="card"] {
+    animation: deal 0.81s var(--beat) var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="art"] {
+    animation: lift 0.78s calc(var(--beat) + 110ms) var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="note"] {
+    animation: pin 0.84s var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="folder"] {
+    --side: 32px;
+    --angle: 3deg;
+    animation: deal 0.9s var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="sheet"] {
+    animation: pull-sheet 0.85s var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="portfolio"] {
+    animation: lift 0.78s var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="ticket"] {
+    animation: open-ticket 0.8s var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="stamp"] {
+    animation: pin 0.69s 0.21s var(--settle) backwards;
+  }
+  .motion
+    [data-stage="in"]:is([data-reveal="faq"], [data-reveal="benefit"], [data-reveal="guide"]) {
+    animation: row 0.68s var(--beat) var(--settle) backwards;
+  }
+  .motion :is([data-reveal="faq"], [data-reveal="benefit"], [data-reveal="guide"]):nth-child(2) {
+    --beat: 75ms;
+  }
+  .motion :is([data-reveal="faq"], [data-reveal="benefit"], [data-reveal="guide"]):nth-child(3) {
+    --beat: 150ms;
+  }
+  .motion [data-reveal="faq"]:nth-child(4) {
+    --beat: 225ms;
+  }
+  .motion [data-reveal="faq"]:nth-child(5) {
+    --beat: 300ms;
+  }
+  .motion [data-stage="in"][data-reveal="guide"] img {
+    animation: pin 0.68s calc(var(--beat) + 85ms) var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="sky"] {
+    animation: open-sky 0.9s var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="mascot"] {
+    animation: peek 0.94s 0.1s var(--settle) backwards;
+  }
+  .motion [data-stage="in"][data-reveal="footer"] > * {
+    animation: ink 0.62s var(--settle) backwards;
+  }
+  .motion footer[data-stage="in"] nav {
+    animation-delay: 0.09s;
+  }
+  .motion footer[data-stage="in"] small {
+    animation-delay: 0.16s;
+  }
+
+  .motion :is([data-reveal], footer > *):focus-within {
+    /* Cancelling animation-name restarts the whole card on blur. Keep
+       the same animation on its original clock while skipping to the end. */
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    opacity: 1 !important;
+  }
+}
+@keyframes headline {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: perspective(480px) translate3d(-0.12em, 0.74em, 0) rotateX(-49deg) rotateZ(3deg)
+      scale(0.91);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0);
+    transform: perspective(480px) translate3d(0, -0.035em, 0) rotateX(2deg) rotateZ(-0.4deg)
+      scale(1.008);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes ink {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    translate: 0 0.85em;
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+  }
+}
+@keyframes press-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 22px;
+    scale: 0.86;
+  }
+  70% {
+    opacity: 1;
+    filter: none;
+    scale: 1.035;
+    translate: 0 -2px;
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate(var(--side), 56px) rotate(var(--angle)) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    translate: 0 18%;
+    scale: 0.91;
+  }
+  75% {
+    opacity: 1;
+    filter: none;
+    translate: 0 -1.5%;
+    scale: 1.01;
+  }
+}
+@keyframes pin {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    translate: -6px -18px;
+    rotate: -11deg;
+    scale: 1.22;
+  }
+  65% {
+    opacity: 1;
+    filter: none;
+    translate: 0 3px;
+    rotate: 2deg;
+    scale: 0.97;
+  }
+}
+@keyframes pull-sheet {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 22%;
+    rotate: 7deg;
+  }
+  75% {
+    opacity: 1;
+    translate: 0 -2%;
+    rotate: -1deg;
+  }
+}
+@keyframes open-ticket {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: perspective(1100px) translateY(38px) rotateX(-17deg) scaleX(0.91);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes row {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    translate: 26px 12px;
+  }
+}
+@keyframes open-sky {
+  from {
+    opacity: 0;
+    clip-path: inset(22% 7% 0 round 46px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 round 0px);
+  }
+}
+@keyframes peek {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 3% 65%;
+    rotate: 9deg;
+  }
+  70% {
+    opacity: 1;
+    filter: none;
+    translate: 0 -4%;
+    rotate: -2deg;
+  }
+}

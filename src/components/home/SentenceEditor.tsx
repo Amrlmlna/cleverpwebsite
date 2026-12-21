@@ -51,10 +51,10 @@ export default function SentenceEditor({ original, value, onSave }: Props) {
     );
   return (
     <>
-      <p key={value}>
+      <p data-reveal="swap" key={value}>
         <mark>{words.slice(0, 5).join(" ")}</mark> {words.slice(5).join(" ")}
       </p>
-      <div className={styles.controls}>
+      <div data-reveal="control" className={styles.controls}>
         <button type="button" className={s.soft} ref={editButton} onClick={() => setDraft(value)}>
           Ubah kalimat <PencilLine size={16} aria-hidden />
         </button>

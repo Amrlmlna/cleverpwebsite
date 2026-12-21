@@ -31,6 +31,15 @@
   width: 90%;
   left: 5%;
 }
+/* Keep the cropped bottom of the screenshot flush with the card edge. */
+.scan {
+  top: max(0px, calc(100% + min(2vw, 28px) - 74cqw));
+}
+@media (max-width: 760px) {
+  .scan {
+    top: max(0px, calc(100% + 26px - 74cqw));
+  }
+}
 [data-active="true"] .scan {
   filter: blur(2px);
   opacity: 0.5;
@@ -63,6 +72,15 @@
 }
 .bank svg {
   color: #13764b;
+}
+@media (max-width: 760px) {
+  .bank {
+    top: 4%;
+    padding: 6%;
+  }
+  .bank div {
+    margin-top: 3%;
+  }
 }
 .status {
   bottom: 1%;
@@ -145,12 +163,8 @@
   .double[data-front="true"] {
     animation: fan-left 0.54s;
   }
-  @supports (animation-timeline: view()) {
-    .sticker {
-      animation: stick linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 30%;
-    }
+  .preview[data-stage="in"] .sticker {
+    animation: stick 0.64s calc(var(--beat) + 0.34s) cubic-bezier(0.18, 1.4, 0.34, 1) backwards;
   }
 }
 @keyframes pop {
@@ -162,6 +176,8 @@
 }
 @keyframes stick {
   from {
+    opacity: 0;
+    filter: blur(4px);
     transform: translateY(42%) rotate(-25deg) scale(0.6);
   }
 }

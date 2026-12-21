@@ -4,7 +4,7 @@ import { test } from "node:test";
 import "tsx/cjs";
 const require = createRequire(import.meta.url);
 const assert = require("node:assert/strict");
-test("CleverCV landing page walkthrough and controls", (t) => {
+test("CleverCV landing page walkthrough and controls", async (t) => {
   const dom = new JSDOM('<div id="root"></div>', {
     url: "https://clevercv.site/",
     pretendToBeVisual: true,
@@ -308,4 +308,69 @@ test("CleverCV landing page walkthrough and controls", (t) => {
   act(() => root.render(null));
   assert(disconnected);
   t.diagnostic("PASS scroll controller, docking, reverse flight, motion preference and cleanup");
+
+  const Entrances = require("../src/components/home/Entrances.tsx").default;
+  global.MutationObserver = w.MutationObserver;
+  const entranceObservers = [];
+  global.IntersectionObserver = class {
+    nodes = new Set();
+    constructor(deliver, options) {
+      this.deliver = deliver;
+      this.options = options;
+      entranceObservers.push(this);
+    }
+    observe(node) {
+      this.nodes.add(node);
+    }
+    unobserve(node) {
+      this.nodes.delete(node);
+    }
+    disconnect() {
+      this.nodes.clear();
+    }
+    send(target, isIntersecting) {
+      assert(this.nodes.has(target));
+      this.deliver([{ target, isIntersecting }]);
+    }
+  };
+  act(() => root.render(el("div", { id: "atas" }, el(Entrances), el(Demo), el(Features))));
+  const [entrance, exit] = entranceObservers;
+  const introTitle = find("#fitur h2");
+  assert.equal(entrance.nodes.size, 0);
+  assert.equal(introTitle.textContent, "Dari CV lama sampai panggilan interview.");
+  assert.deepEqual(
+    [...introTitle.querySelectorAll("[data-word]")].map((n) => n.style.getPropertyValue("--word")),
+    ["0", "1", "2", "3", "4", "5"],
+  );
+  motion.matches = false;
+  motion.dispatchEvent(new w.Event("change"));
+  const demoButton = find('button[data-reveal="hero"]');
+  entrance.send(demoButton, true);
+  assert.equal(demoButton.dataset.stage, undefined, "hydration preserves an active hero intro");
+  exit.send(demoButton, false);
+  assert.equal(demoButton.dataset.stage, "ready");
+  entrance.send(demoButton, true);
+  assert.equal(demoButton.dataset.stage, "in", "scrolling back replays the hero control");
+  entrance.send(introTitle, false);
+  assert.equal(introTitle.dataset.stage, "ready");
+  entrance.send(introTitle, true);
+  assert.equal(introTitle.dataset.stage, "in");
+  assert(!entrance.nodes.has(introTitle));
+  assert.equal(exit.options.rootMargin, "112px 0px");
+  exit.send(introTitle, true);
+  assert.equal(introTitle.dataset.stage, "in");
+  exit.send(introTitle, false);
+  assert.equal(introTitle.dataset.stage, "ready");
+  entrance.send(introTitle, true);
+  const oldTitle = find("#fitur h3");
+  click("#fitur button");
+  await Promise.resolve();
+  assert(!entrance.nodes.has(oldTitle));
+  assert(entrance.nodes.has(find("#fitur h3")));
+  motion.matches = true;
+  motion.dispatchEvent(new w.Event("change"));
+  assert(!introTitle.hasAttribute("data-stage"));
+  assert.equal(entrance.nodes.size + exit.nodes.size, 0);
+  act(() => root.render(null));
+  t.diagnostic("PASS word order, entrance replay, dynamic content and reduced motion");
 });

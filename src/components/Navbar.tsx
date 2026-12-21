@@ -37,7 +37,7 @@ export default function Navbar({ home = false }: Props) {
 }
 export function Footer({ home }: Props) {
   return (
-    <footer className={s.foot}>
+    <footer data-reveal={home ? "footer" : undefined} className={s.foot}>
       <Brand home={home} />
       <nav aria-label="Tautan lainnya">
         <Link href="/blog">Blog</Link>

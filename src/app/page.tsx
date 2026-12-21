@@ -9,6 +9,9 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { Journey, Plans, Demo } from "@/components/home/Examples";
 import Features from "@/components/home/Features";
+import reveals from "@/components/home/Reveals.module.css";
+import Words from "@/components/home/Words";
+import Entrances from "@/components/home/Entrances";
 import Flight, { Plane } from "@/components/home/Flight";
 import PlayTicket from "@/components/home/PlayTicket";
 import s from "@/components/home/home.module.css";
@@ -63,16 +66,21 @@ const schema = {
   ],
 };
 
-function Download() {
+function Download({ hero = false }: { hero?: boolean }) {
   return (
-    <a className={s.action} href={listing} data-cta="google-play">
+    <a
+      data-reveal={hero ? "hero" : "control"}
+      className={s.action}
+      href={listing}
+      data-cta="google-play"
+    >
       <span aria-hidden="true">▶</span> Unduh di Google Play
     </a>
   );
 }
 function QR({ closing = false }) {
   return (
-    <a href={listing} className={s.qr}>
+    <a data-reveal={closing ? "control" : "hero"} href={listing} className={s.qr} data-qr="">
       <span>
         {closing ? "atau pindai untuk mengunduh di HP" : "Pindai untuk unduh di Google Play"}
       </span>
@@ -91,17 +99,22 @@ function Hero() {
     <Journey>
       <Navbar home />
       <h1 id="judul">
-        Beda loker,
-        <br />
-        beda CV.
+        <span data-reveal="hero">
+          <Words>Beda loker,</Words>
+        </span>{" "}
+        <span data-reveal="hero">
+          <Words start={2}>beda CV.</Words>
+        </span>
       </h1>
       <QR />
       <div className={s.intro}>
-        <p>
-          Cukup screenshot loker. CleverCV bantu susun CV dari pengalaman di Career Bank. Kamu
-          tinggal cek dan edit.
+        <p data-reveal="hero">
+          <Words>
+            Cukup screenshot loker. CleverCV bantu susun CV dari pengalaman di Career Bank. Kamu
+            tinggal cek dan edit.
+          </Words>
         </p>
-        <Download />
+        <Download hero />
         <Demo />
       </div>
     </Journey>
@@ -116,7 +129,7 @@ async function Guides() {
   const icons = ["folder", "search", "send"];
   if (!valid.length)
     return (
-      <p>
+      <p data-reveal="">
         Temukan panduan menulis CV, memilih pengalaman yang relevan, dan memantau lamaran di{" "}
         <Link href="/blog">
           <u>blog CleverCV</u>
@@ -130,7 +143,7 @@ async function Guides() {
         const post = match ?? others.shift();
         if (!post) return null;
         return (
-          <Link className={s.guide} key={post.slug} href={"/blog/" + post.slug}>
+          <Link data-reveal="guide" className={s.guide} key={post.slug} href={"/blog/" + post.slug}>
             <Image src={"/home/" + icons[index] + ".png"} width={79} height={76} alt="" />
             <span>
               <small>
@@ -151,20 +164,23 @@ export default function Home() {
     <div
       lang="id"
       id="atas"
-      className={[s.site, siteFonts, note.variable].join(" ")}
+      className={[s.site, reveals.motion, siteFonts, note.variable].join(" ")}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <main>
+        <Entrances />
         <Flight />
         <Hero />
         <Features />
         <Suspense
           fallback={
             <div className={s.pending}>
-              <a href={listing}>Baca ulasan di Google Play ↗</a>
+              <a data-reveal="control" href={listing}>
+                Baca ulasan di Google Play ↗
+              </a>
             </div>
           }
         >
@@ -173,38 +189,46 @@ export default function Home() {
         <Plans />
         <section className={s.split} id="faq">
           <div>
-            <h2>
-              Ada <br />
-              pertanyaan?
+            <h2 data-reveal="title">
+              <Words>Ada</Words> <br />
+              <Words start={1}>pertanyaan?</Words>
             </h2>
-            <Link className={s.soft} href="/support">
+            <Link data-reveal="control" className={s.soft} href="/support">
               Pusat bantuan ↗
             </Link>
-            <Image className={s.stamp} src="/home/verified.png" width={140} height={140} alt="" />
+            <Image
+              data-reveal="stamp"
+              className={s.stamp}
+              src="/home/verified.png"
+              width={140}
+              height={140}
+              alt=""
+            />
           </div>
           <div>
             {faq.map(([q, a], i) => (
-              <details key={q} name="faq" open={i === 0}>
+              <details data-reveal="faq" key={q} name="faq" open={i === 0}>
                 <summary>{q}</summary>
                 <p>{a}</p>
               </details>
             ))}
           </div>
         </section>
-        <section className={[s.split, s.articles].join(" ")}>
+        <section id="guides" className={[s.split, s.articles].join(" ")}>
           <div>
             <Image
+              data-reveal="stamp"
               className={s.clip}
               src="/home/sticker-clip.png"
               width={110}
               height={110}
               alt=""
             />
-            <h2>
-              Bekal <br />
-              cari kerja.
+            <h2 data-reveal="title">
+              <Words>Bekal</Words> <br />
+              <Words start={1}>cari kerja.</Words>
             </h2>
-            <Link className={s.soft} href="/blog">
+            <Link data-reveal="control" className={s.soft} href="/blog">
               Semua artikel ↗
             </Link>
           </div>
@@ -212,11 +236,20 @@ export default function Home() {
             <Guides />
           </Suspense>
         </section>
-        <section className={s.closing}>
-          <h2>Siap kirim lamaran?</h2>
+        <section className={s.closing} data-reveal="sky">
+          <h2 data-reveal="title">
+            <Words>Siap kirim lamaran?</Words>
+          </h2>
           <Download />
           <QR closing />
-          <Image className={s.mascot} width={508} height={265} src="/home/mascot.png" alt="" />
+          <Image
+            data-reveal="mascot"
+            className={s.mascot}
+            width={508}
+            height={265}
+            src="/home/mascot.png"
+            alt=""
+          />
           <Plane dock />
         </section>
       </main>
