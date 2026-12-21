@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:routes": "node scripts/check-public-build.mjs",
     "test:site": "npm run test:home && node --test scripts/public-pages.test.mjs",
     "test:home": "node --test scripts/home-interactions.test.mjs src/components/home/flight.test.mjs src/components/home/play.test.mjs"
   },
