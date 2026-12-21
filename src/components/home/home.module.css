@@ -1210,14 +1210,32 @@
   .site :is(.action, .soft, .demo):active:not(:focus-visible) {
     transform: scale(0.97);
   }
-  .hero .nav > * {
-    animation: arrive 0.6s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+  /* Leave the navigation containers unfiltered so the links and the
+     mobile menu always settle on their own sharp, interactive surfaces. */
+  .hero .nav > nav > a,
+  .hero .nav > .brand,
+  .hero .mobile > a,
+  .hero .mobile summary {
+    animation: arrive 0.52s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+    animation-delay: var(--nav-delay, 0ms);
   }
-  .hero .nav > :nth-child(2) {
-    animation-delay: 0.07s;
+  .hero .nav > nav:last-of-type,
+  .hero .mobile {
+    --nav-delay: 120ms;
   }
-  .hero .nav > :nth-child(n + 3) {
-    animation-delay: 0.14s;
+  .hero .nav > .brand {
+    --nav-delay: 90ms;
+  }
+  .hero .nav > nav > a:nth-child(2),
+  .hero .mobile summary {
+    animation-delay: calc(var(--nav-delay, 0ms) + 30ms);
+  }
+  .hero .nav > nav > a:nth-child(3) {
+    animation-delay: calc(var(--nav-delay, 0ms) + 60ms);
+  }
+  .hero .nav:focus-within :is(a, summary):focus {
+    animation-duration: 0s;
+    animation-delay: 0s;
   }
   .switcher button {
     transition: color 0.22s;
@@ -1299,8 +1317,8 @@
   }
   to {
     opacity: 1;
-    translate: 0 0;
-    filter: blur(0);
+    translate: none;
+    filter: none;
   }
 }
 @keyframes highlight {
