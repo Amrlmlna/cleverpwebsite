@@ -13,14 +13,26 @@ type Props = { role: string; task: string; sentence: string };
 export default function Handheld({ role, task, sentence }: Props) {
   const [step, setStep] = useState(0);
   const interacted = useRef(false);
+  const screen = useRef<HTMLButtonElement>(null);
+  const start = useRef<{ x: number; y: number; pointer: number } | null>(null);
+  const swiped = useRef(false);
+  const [direction, setDirection] = useState(1);
+  function advance(delta: number) {
+    interacted.current = true;
+    setDirection(delta);
+    setStep((current) => (current + delta + screens.length) % screens.length);
+  }
 
   useEffect(() => {
     if (interacted.current || step === screens.length - 1) return;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const element = screen.current!;
+    let visible = true,
+      hovered = false;
     let timer: number | undefined;
     function schedule() {
       clearTimeout(timer);
-      if (document.hidden || media.matches || interacted.current) return;
+      if (!visible || hovered || document.hidden || media.matches || interacted.current) return;
       timer = window.setTimeout(
         () => {
           if (!interacted.current) setStep(step + 1);
@@ -28,11 +40,32 @@ export default function Handheld({ role, task, sentence }: Props) {
         step === 0 ? 2750 : 3100,
       );
     }
+    function hover(e: PointerEvent) {
+      if (e.pointerType !== "mouse") return;
+      hovered = e.type === "pointerenter";
+      schedule();
+    }
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              visible = entry.intersectionRatio >= 0.4;
+              schedule();
+            },
+            { threshold: 0.4 },
+          )
+        : null;
+    observer?.observe(element);
+    element.addEventListener("pointerenter", hover);
+    element.addEventListener("pointerleave", hover);
     schedule();
     media.addEventListener("change", schedule);
     document.addEventListener("visibilitychange", schedule);
     return () => {
       clearTimeout(timer);
+      observer?.disconnect();
+      element.removeEventListener("pointerenter", hover);
+      element.removeEventListener("pointerleave", hover);
       media.removeEventListener("change", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
@@ -63,14 +96,43 @@ export default function Handheld({ role, task, sentence }: Props) {
         />
         <button
           type="button"
+          ref={screen}
+          data-direction={direction}
+          data-step={step}
           onFocus={() => {
             interacted.current = true;
           }}
           className={s.screen}
           aria-label={`Simulasi CleverCV. ${screens[step]}. ${detail} Tampilkan ${screens[(step + 1) % screens.length]}`}
-          onClick={() => {
-            interacted.current = true;
-            setStep((n) => (n + 1) % screens.length);
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            advance(e.key === "ArrowLeft" ? -1 : 1);
+          }}
+          onPointerDown={(e) => {
+            swiped.current = false;
+            start.current =
+              e.isPrimary && e.pointerType !== "mouse"
+                ? { x: e.clientX, y: e.clientY, pointer: e.pointerId }
+                : null;
+          }}
+          onPointerCancel={() => {
+            start.current = null;
+          }}
+          onPointerUp={(e) => {
+            const origin = start.current;
+            start.current = null;
+            if (!origin || origin.pointer !== e.pointerId) return;
+            const dx = e.clientX - origin.x,
+              dy = e.clientY - origin.y;
+            // A cancelled or vertical swipe can be followed by a compatibility click.
+            swiped.current = Math.hypot(dx, dy) > 12;
+            if (Math.abs(dx) < Math.max(28, Math.abs(dy) * 1.4)) return;
+            advance(dx < 0 ? 1 : -1);
+          }}
+          onClick={(e) => {
+            if (!swiped.current || e.detail === 0) advance(1);
+            swiped.current = false;
           }}
         >
           <span className={s.camera} />
@@ -86,7 +148,7 @@ export default function Handheld({ role, task, sentence }: Props) {
                 </span>
                 <span className={s.progress}>
                   {screens.slice(1).map((label, i) => (
-                    <span key={label} data-lit={i < step} />
+                    <span key={label} data-lit={i < step} data-current={i === step - 1} />
                   ))}
                 </span>
                 <span className={s.caption}>{screens[step]}</span>

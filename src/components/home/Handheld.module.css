@@ -14,12 +14,13 @@
 .clouds {
   position: absolute;
   inset: 0 -4% -6%;
-  background: url("/home/sky.jpg") center bottom / 100% 87% no-repeat;
+  background: url("/home/sky.webp") center bottom / 100% 87% no-repeat;
   mask-image: linear-gradient(transparent 13%, black 39%);
   transform: translate3d(0, var(--cloud-y, 0px), 0);
 }
 .holder {
   position: absolute;
+  z-index: 4;
   top: 23%;
   left: 32.014%;
   width: 45.278%;
@@ -49,6 +50,8 @@
   border: 0;
   text-align: left;
   -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 .screen:focus-visible {
   outline-offset: -5px;
@@ -197,7 +200,7 @@
     font-size: 6.15cqw;
   }
   .next {
-    top: 158cqw;
+    top: 150cqw;
     font-size: 7cqw;
   }
   .preview {
@@ -208,6 +211,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .clouds {
     animation: breeze 18s ease-in-out infinite alternate;
+  }
+  .stage[data-away] .clouds {
+    animation-play-state: paused;
   }
   .window {
     animation: open-sky 0.85s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
@@ -225,9 +231,13 @@
   .logo + .next {
     animation: slide 0.35s 1.32s backwards;
   }
+  .progress [data-current="true"] {
+    transform-origin: left;
+    animation: fill-step 0.44s 0.18s cubic-bezier(0.18, 0.78, 0.23, 1) backwards;
+  }
   .preview,
   .caption {
-    animation: slide 0.38s cubic-bezier(0.18, 0.78, 0.23, 1) backwards;
+    animation: turn-page 0.38s cubic-bezier(0.18, 0.78, 0.23, 1) backwards;
   }
   .preview {
     animation-delay: 0.09s;
@@ -241,14 +251,34 @@
     height: 1cqw;
     background: #63ad47;
     box-shadow: 0 0 6cqw #83d168;
-    animation: scan 1.25s 0.32s ease-in-out both;
+    animation: scan 1.05s 0.32s ease-in-out both;
   }
-  .progress span,
+  .screen[data-direction="-1"] {
+    --enter-x: -13cqw;
+  }
+  .preview .tag {
+    animation-delay: 1.05s;
+  }
+  .preview > span:nth-child(3) {
+    animation-delay: 0.21s;
+  }
+  .preview > span:nth-child(4):not(.scan) {
+    animation-delay: 0.28s;
+  }
   .next {
     transition: background 0.25s;
   }
+  .screen:active .next {
+    scale: 0.96;
+    transform-origin: left;
+  }
   .next svg {
     animation: nudge 1.6s 1.2s ease-in-out 2;
+  }
+}
+@keyframes fill-step {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes write {
@@ -269,7 +299,9 @@
 }
 @keyframes lift {
   from {
-    translate: 0 26vh;
+    filter: blur(7px);
+    translate: 0 26%;
+    rotate: 4deg;
     opacity: 0;
   }
   to {
@@ -310,5 +342,13 @@
   }
   to {
     translate: 2% 0;
+  }
+}
+
+@keyframes turn-page {
+  from {
+    opacity: 0;
+    translate: var(--enter-x, 13cqw) 0;
+    filter: blur(2px);
   }
 }

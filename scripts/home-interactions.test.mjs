@@ -69,6 +69,36 @@ test("CleverCV landing page walkthrough and controls", (t) => {
   click(screen);
   assert.match(find(screen).textContent, /Dina Putri/);
   t.diagnostic("PASS manual phone walkthrough with reduced motion");
+  const key = (selector, key) =>
+    act(() => {
+      find(selector).dispatchEvent(new w.KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+  key(screen, "ArrowLeft");
+  assert.equal(find(screen).dataset.step, "2");
+  key(screen, "ArrowRight");
+  assert.equal(find(screen).dataset.step, "3");
+  const pointer = (type, x, y) =>
+    act(() => {
+      const ev = new w.MouseEvent(type, { clientX: x, clientY: y, bubbles: true });
+      Object.assign(ev, { pointerId: 1, isPrimary: true, pointerType: "touch" });
+      find(screen).dispatchEvent(ev);
+    });
+  pointer("pointerdown", 20, 60);
+  pointer("pointerup", 112, 65);
+  assert.equal(find(screen).dataset.step, "2");
+  act(() => {
+    find(screen).dispatchEvent(new w.MouseEvent("click", { bubbles: true, detail: 1 }));
+  });
+  assert.equal(find(screen).dataset.step, "2", "swipe does not double-advance");
+  pointer("pointerdown", 118, 50);
+  pointer("pointerup", 60, 162);
+  assert.equal(find(screen).dataset.step, "2", "vertical movement stays with page");
+  act(() => find(screen).dispatchEvent(new w.MouseEvent("click", { bubbles: true, detail: 1 })));
+  assert.equal(find(screen).dataset.step, "2", "a vertical drag cannot trigger a tap");
+  pointer("pointerdown", 118, 50);
+  pointer("pointerup", 25, 52);
+  assert.equal(find(screen).dataset.step, "3");
+  t.diagnostic("PASS previous and next by arrow keys and touch, vertical gesture ignored");
   click("#cara button:nth-child(2)");
   assert.match(find("#cara article").textContent, /Customer Service/);
   assert.match(find(screen).textContent, /Customer Service/);
