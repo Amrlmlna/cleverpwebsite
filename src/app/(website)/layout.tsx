@@ -1,18 +1,5 @@
-import Navbar from "@/components/Navbar";
-import GlobalScrollTransition from "@/components/GlobalScrollTransition";
+import PublicPage from "@/components/PublicPage";
 
-export default function WebsiteLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      <GlobalScrollTransition />
-      <Navbar />
-      <main className="flex-1">
-        {children}
-      </main>
-    </>
-  );
+export default function WebsiteLayout({ children }: { children: React.ReactNode }) {
+  return <PublicPage>{children}</PublicPage>;
 }

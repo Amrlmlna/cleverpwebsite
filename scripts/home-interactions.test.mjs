@@ -35,7 +35,8 @@ test("CleverCV landing page walkthrough and controls", (t) => {
   const { act } = React;
   // JSDOM has no layout engine. This suite checks rendered state and event handlers only.
   const { createRoot } = require("react-dom/client");
-  const { Journey, Plans, Menu, Demo } = require("../src/components/home/Examples.tsx");
+  const { Menu } = require("../src/components/MobileMenu.tsx");
+  const { Journey, Plans, Demo } = require("../src/components/home/Examples.tsx");
   const Features = require("../src/components/home/Features.tsx").default;
   const root = createRoot(document.querySelector("#root"));
   t.after(() => {

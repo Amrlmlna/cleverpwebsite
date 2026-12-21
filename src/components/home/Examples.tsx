@@ -1,8 +1,8 @@
 "use client";
 
-import { BriefcaseBusiness, Check, CirclePlay, Menu as MenuIcon } from "lucide-react";
+import { BriefcaseBusiness, Check, CirclePlay } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
-import Link from "next/link";
+
 import Image from "next/image";
 import { useRef, useState } from "react";
 import SentenceEditor from "./SentenceEditor";
@@ -11,44 +11,6 @@ import { Plane } from "./Flight";
 import s from "./home.module.css";
 
 const play = siteConfig.links.playStore;
-export function Menu() {
-  const menu = useRef<HTMLDetailsElement>(null);
-  return (
-    <div className={s.mobile}>
-      <a className={s.action} href={play}>
-        Unduh ↗
-      </a>
-      <details
-        ref={menu}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            if (menu.current) menu.current.open = false;
-            menu.current?.querySelector("summary")?.focus();
-          }
-        }}
-      >
-        <summary aria-label="Menu utama">
-          <MenuIcon aria-hidden />
-        </summary>
-        <nav
-          aria-label="Navigasi seluler"
-          onClick={() => {
-            if (menu.current) menu.current.open = false;
-          }}
-        >
-          <a href="#cara">Cara kerja</a>
-          <a href="#fitur">Fitur</a>
-          <a href="#pro">Pro</a>
-          <Link href="/blog">Blog</Link>
-          <Link href="/support">Bantuan</Link>
-        </nav>
-      </details>
-    </div>
-  );
-}
 export function Demo() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(false);

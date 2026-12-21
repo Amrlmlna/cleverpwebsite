@@ -1,20 +1,24 @@
 import Link from "next/link";
+import Image from "next/image";
+import PublicPage from "@/components/PublicPage";
+import s from "@/components/public.module.css";
 
 export default function NotFound() {
   return (
-    <main className="w-full min-h-screen flex flex-col items-center justify-center bg-[#FFFAF5] px-6">
-      <h1 className="font-bricolage text-7xl md:text-9xl font-bold tracking-tight text-[#0A0A0A] mb-4">
-        404
-      </h1>
-      <p className="text-neutral-500 text-lg mb-8 text-center max-w-md">
-        Halaman yang kamu cari tidak ditemukan. Mungkin sudah dipindahkan atau URL-nya salah.
-      </p>
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 bg-[#0A0A0A] text-white font-medium px-6 py-3 rounded-full hover:bg-[#0A0A0A]/90 transition-colors"
-      >
-        Kembali ke Beranda
-      </Link>
-    </main>
+    <PublicPage>
+      <section className={s.missing}>
+        <Image src="/home/mobile-plane.png" width={140} height={132} alt="" />
+        <p>404</p>
+        <h1>Halaman tidak ditemukan.</h1>
+        <div className={s.links}>
+          <Link className={s.button} href="/">
+            Kembali ke beranda
+          </Link>
+          <Link className={s.textLink} href="/blog">
+            Cari artikel
+          </Link>
+        </div>
+      </section>
+    </PublicPage>
   );
 }

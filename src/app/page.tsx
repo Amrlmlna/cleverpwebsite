@@ -1,10 +1,13 @@
+import Navbar, { Footer } from "@/components/Navbar";
+import { siteFonts } from "@/lib/site-fonts";
+import { faq } from "@/lib/help";
 import { getAllArticles } from "@/lib/articles";
 import { siteConfig } from "@/lib/site-config";
 import Link from "next/link";
-import { Caveat, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Caveat } from "next/font/google";
 import Image from "next/image";
 import { Suspense } from "react";
-import { Journey, Plans, Demo, Menu } from "@/components/home/Examples";
+import { Journey, Plans, Demo } from "@/components/home/Examples";
 import Features from "@/components/home/Features";
 import Flight, { Plane } from "@/components/home/Flight";
 import PlayTicket from "@/components/home/PlayTicket";
@@ -13,32 +16,8 @@ import s from "@/components/home/home.module.css";
 const listing = siteConfig.links.playStore;
 export const revalidate = 3600;
 
-const display = Plus_Jakarta_Sans({ subsets: ["latin"], weight: "800", variable: "--display" });
-const inter = Inter({ subsets: ["latin"], variable: "--body" });
 const note = Caveat({ subsets: ["latin"], variable: "--hand" });
 
-const faq = [
-  [
-    "Bisa mulai dari CV lama?",
-    "Bisa. Pilih Impor CV, unggah foto atau PDF yang teksnya bisa disalin, lalu cek datanya sebelum disimpan ke Career Bank.",
-  ],
-  [
-    "Harus punya screenshot loker?",
-    "Tidak. Kamu juga bisa memasukkan posisi yang kamu incar atau menempel deskripsi lowongan.",
-  ],
-  [
-    "Bisa mengubah saran AI?",
-    "Bisa. Di Tinjau Data, edit kalimat yang perlu diperbaiki atau tambahkan pengalaman dari Career Bank.",
-  ],
-  [
-    "Di mana PDF saya tersimpan?",
-    "Buka CV Saya dan pilih folder lamaran. File yang belum terhubung ke lamaran ada di PDF tanpa folder.",
-  ],
-  [
-    "Bisa coba gratis dulu?",
-    "Bisa. Jumlah ekspor PDF gratis terbatas dan iklan dapat muncul saat ekspor. Lihat pilihan akses Pro di aplikasi.",
-  ],
-];
 const featured = [
   "cara-buat-cv-fresh-graduate-lolos-ats",
   "cara-menyesuaikan-cv-dengan-deskripsi-lowongan",
@@ -84,14 +63,6 @@ const schema = {
   ],
 };
 
-function Brand() {
-  return (
-    <a className={s.brand} href="#atas">
-      <Image src="/home/snap.png" width={44} height={44} alt="" />
-      CleverCV
-    </a>
-  );
-}
 function Download() {
   return (
     <a className={s.action} href={listing} data-cta="google-play">
@@ -118,22 +89,7 @@ function QR({ closing = false }) {
 function Hero() {
   return (
     <Journey>
-      <header className={s.nav}>
-        <nav aria-label="Bagian halaman">
-          <a href="#cara">Cara kerja</a>
-          <a href="#fitur">Fitur</a>
-          <a href="#pro">Pro</a>
-        </nav>
-        <Brand />
-        <nav aria-label="Situs">
-          <Link href="/blog">Blog</Link>
-          <Link href="/support">Bantuan</Link>
-          <a className={s.action} href={listing}>
-            Unduh aplikasi ↗
-          </a>
-        </nav>
-        <Menu />
-      </header>
+      <Navbar home />
       <h1 id="judul">
         Beda loker,
         <br />
@@ -195,7 +151,7 @@ export default function Home() {
     <div
       lang="id"
       id="atas"
-      className={[s.site, inter.variable, display.variable, note.variable].join(" ")}
+      className={[s.site, siteFonts, note.variable].join(" ")}
     >
       <script
         type="application/ld+json"
@@ -264,15 +220,7 @@ export default function Home() {
           <Plane dock />
         </section>
       </main>
-      <footer className={s.foot}>
-        <Brand />
-        <nav>
-          <Link href="/blog">Blog</Link>
-          <Link href="/support">Bantuan</Link>
-          <Link href="/terms">Syarat &amp; Ketentuan</Link>
-        </nav>
-        <small>© Clever Labs {new Date().getFullYear()}</small>
-      </footer>
+      <Footer home />
     </div>
   );
 }
