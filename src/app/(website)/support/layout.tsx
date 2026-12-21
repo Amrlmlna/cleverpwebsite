@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
+import { pages, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Pusat Bantuan | CleverCV",
-  description: "Temukan jawaban atas pertanyaan seputar CleverCV dan cara menghubungi tim dukungan.",
-  alternates: { canonical: "/support" },
-};
+export const metadata = pageMetadata(pages.support);
 
 export default function SupportLayout({ children }: { children: React.ReactNode }) {
   return children;

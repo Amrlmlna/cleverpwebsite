@@ -1,20 +1,22 @@
+import StructuredData from "@/components/StructuredData";
+import { pages, pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import BlogGrid from "@/components/BlogGrid";
 import { getAllArticles, toStory } from "@/lib/articles";
-import type { Metadata } from "next";
 import Image from "next/image";
 import s from "@/components/public.module.css";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Blog & Tips Karier | CleverCV",
-  description:
-    "Panduan praktis untuk menulis CV, memilih pengalaman yang relevan, dan memantau lamaran kerja.",
-  alternates: { canonical: "/blog" },
-};
+export const metadata = pageMetadata(pages.blog);
+
 async function PublishedArticles() {
   const articles = await getAllArticles();
-  return <BlogGrid articles={articles.map(toStory)} />;
+  return (
+    <>
+      <StructuredData page="blog" articles={articles} />
+      <BlogGrid articles={articles.map(toStory)} />
+    </>
+  );
 }
 
 // Keep the loading boundary on the index. Streaming before a slug resolves

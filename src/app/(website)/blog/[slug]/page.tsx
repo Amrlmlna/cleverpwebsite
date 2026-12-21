@@ -1,3 +1,4 @@
+import { siteConfig } from "@/lib/site-config";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -14,7 +15,8 @@ import {
   previousArticlePath,
   relatedArticles,
 } from "@/lib/articles";
-import { siteConfig } from "@/lib/site-config";
+import StructuredData from "@/components/StructuredData";
+import { absolute, articlePath, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -34,33 +36,10 @@ export async function generateMetadata({
   if (!article) return { title: "Artikel tidak ditemukan" };
 
   const preview = articlePreview(article);
-  const images = preview.image
-    ? [{ url: preview.image, alt: preview.alt, width: 1200, height: 630 }]
-    : [siteConfig.ogImage];
-  return {
-    title: `${preview.title} | CleverCV Blog`,
-    description: preview.description,
-    alternates: {
-      canonical: `/blog/${article.slug}`,
-    },
-    openGraph: {
-      title: preview.title,
-      description: preview.description,
-      type: "article",
-      url: "/blog/" + article.slug,
-      images,
-      publishedTime: article.dateISO,
-      modifiedTime: article.updatedAt,
-      authors: [article.author],
-      siteName: siteConfig.name,
-    },
-    twitter: {
-      card: "summary_large_image",
-      images,
-      title: preview.title,
-      description: preview.description,
-    },
-  };
+  return pageMetadata(
+    { ...preview, path: articlePath(article.slug), headline: article.title },
+    { article, image: preview.image, alt: preview.alt },
+  );
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -76,54 +55,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const story = toStory(article);
   const articles = await getAllArticles();
   const related = relatedArticles(article, articles);
-  const articleUrl = `${siteConfig.url}/blog/${article.slug}`;
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    image: story.cover || undefined,
-    description: article.description,
-    datePublished: article.dateISO,
-    dateModified: article.updatedAt || article.dateISO,
-    author: {
-      "@type": article.author === "Tim CleverCV" ? "Organization" : "Person",
-      name: article.author,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      url: siteConfig.url,
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": articleUrl,
-    },
-  };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Beranda", item: siteConfig.url },
-      { "@type": "ListItem", position: 2, name: "Blog", item: `${siteConfig.url}/blog` },
-      { "@type": "ListItem", position: 3, name: article.title, item: articleUrl },
-    ],
-  };
+  const articleUrl = absolute(articlePath(article.slug));
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
-
+      <StructuredData page="article" article={article} cover={story.cover} />
       <div className={p.wrap}>
         <Link href="/blog" className={p.textLink}>
           <ArrowLeft size={18} aria-hidden />

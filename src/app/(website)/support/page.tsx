@@ -1,3 +1,4 @@
+import StructuredData from "@/components/StructuredData";
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, ArrowUpRight } from "lucide-react";
@@ -8,11 +9,7 @@ import { faq } from "@/lib/help";
 import s from "@/components/public.module.css";
 
 const topics = [
-  [...faq[0], "/blog/cara-impor-cv-lama-ke-career-bank", "Cara mengimpor CV"],
-  [...faq[1], "/blog/cara-menyesuaikan-cv-dengan-deskripsi-lowongan", "Cara menyesuaikan CV"],
-  [...faq[2], "/#cara", "Coba edit contoh CV"],
-  [...faq[3], "/blog/cara-mencatat-dan-memantau-lamaran-kerja", "Cara memantau lamaran"],
-  [...faq[4], "/#pro", "Bandingkan Gratis dan Pro"],
+  ...faq,
   [
     "Bagaimana cara menghapus akun?",
     "Buka menu profil di aplikasi atau kirim permintaan penghapusan akun ke tim Clever Labs melalui email di halaman ini.",
@@ -25,6 +22,7 @@ export default async function SupportPage() {
   const live = new Set(articles.map((a) => "/blog/" + a.slug));
   return (
     <div className={s.wrap}>
+      <StructuredData page="support" questions={topics} />
       <header className={s.head}>
         <div>
           <p className={s.kicker}>Pusat bantuan</p>

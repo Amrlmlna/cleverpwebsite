@@ -1,3 +1,5 @@
+import StructuredData from "@/components/StructuredData";
+import { pages, pageMetadata } from "@/lib/seo";
 import Navbar, { Footer } from "@/components/Navbar";
 import { siteFonts } from "@/lib/site-fonts";
 import { faq } from "@/lib/help";
@@ -22,44 +24,7 @@ export const revalidate = 3600;
 
 const note = Caveat({ subsets: ["latin"], variable: "--hand" });
 
-const schema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": siteConfig.url + "/#publisher",
-      name: "Clever Labs",
-      url: siteConfig.url,
-      logo: siteConfig.url + "/icon/dark.png",
-      sameAs: [listing],
-    },
-    {
-      "@type": "WebSite",
-      name: siteConfig.name,
-      url: siteConfig.url,
-      inLanguage: "id",
-      publisher: { "@id": siteConfig.url + "/#publisher" },
-    },
-    {
-      "@type": "MobileApplication",
-      name: siteConfig.name,
-      description: siteConfig.description,
-      operatingSystem: "Android",
-      applicationCategory: "BusinessApplication",
-      downloadUrl: listing,
-      url: siteConfig.url,
-      publisher: { "@id": siteConfig.url + "/#publisher" },
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: faq.map(([name, text]) => ({
-        "@type": "Question",
-        name,
-        acceptedAnswer: { "@type": "Answer", text },
-      })),
-    },
-  ],
-};
+export const metadata = pageMetadata(pages.home);
 
 function Download({ hero = false }: { hero?: boolean }) {
   return (
@@ -157,10 +122,7 @@ export default function Home() {
       id="atas"
       className={[s.site, reveals.motion, siteFonts, note.variable].join(" ")}
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
+      <StructuredData page="home" questions={faq} />
       <main>
         <Entrances />
         <Flight />

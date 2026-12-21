@@ -41,6 +41,82 @@ for (const file of [
       "https://clevercv.site" + path,
       path + " canonical",
     );
+  const url = doc.URL;
+  const meta = (key) => doc.querySelector(`meta[property="${key}"],meta[name="${key}"]`)?.content;
+  if (path === "/_not-found") {
+    assert(!doc.querySelector("link[rel=canonical]"));
+    assert(!meta("og:url"));
+  } else {
+    assert.equal(doc.documentElement.lang, "id");
+    assert.equal(doc.querySelectorAll("link[rel=canonical]").length, 1);
+    assert.equal(new URL(meta("og:url")).href, url);
+    assert.equal(meta("og:locale"), "id_ID");
+    assert.equal(meta("og:type"), path.startsWith("/blog/") ? "article" : "website");
+    assert(meta("description") && meta("og:title"));
+    assert.equal(meta("og:description"), meta("description"));
+    assert.equal(meta("twitter:title"), meta("og:title"));
+    assert.equal(meta("twitter:image"), meta("og:image"));
+    assert.equal(meta("og:image:width"), "1200");
+    assert.equal(meta("og:image:height"), "630");
+    assert(meta("og:image:alt"));
+    const image = new URL(meta("og:image"));
+    if (image.origin === doc.location.origin) {
+      assert.equal(image.pathname, path === "/" ? "/share/home" : "/share" + path);
+      const png = fs.readFileSync(dir + image.pathname.slice(1) + ".body");
+      assert.equal(png.toString("ascii", 1, 4), "PNG");
+      assert.equal(png.readUInt32BE(16), 1200);
+      assert.equal(png.readUInt32BE(20), 630);
+    } else {
+      assert.equal(image.origin, "https://cdn.sanity.io");
+      assert.equal(image.searchParams.get("w"), "1200");
+      assert.equal(image.searchParams.get("h"), "630");
+    }
+    assert.equal(
+      doc.querySelector('link[type="application/rss+xml"]')?.href,
+      doc.location.origin + "/rss.xml",
+    );
+    const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)[
+      "@graph"
+    ];
+    const entity = (type) => graph.find((node) => node["@type"] === type);
+    const page = graph.find((node) => node["@id"] === url);
+    assert.equal(entity("Organization").name, "Clever Labs");
+    assert.equal(page.publisher["@id"], entity("Organization")["@id"]);
+    assert.equal(page.isPartOf["@id"], entity("WebSite")["@id"]);
+    if (path !== "/") {
+      assert.equal(page.breadcrumb["@type"], "BreadcrumbList");
+      assert.equal(page.breadcrumb.itemListElement.at(-1).item, url);
+    } else {
+      const app = entity("SoftwareApplication");
+      assert.equal(app.operatingSystem, "Android");
+      assert.equal(app.downloadUrl, doc.querySelector("main [data-cta]").href);
+    }
+    if (page["@type"] === "FAQPage") {
+      const details = [...doc.querySelectorAll("details[name=faq],details[name=pertanyaan]")];
+      assert(details.length);
+      assert.deepEqual(
+        page.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]),
+        details.map((d) => [
+          d.querySelector("summary").textContent,
+          d.querySelector("p").textContent,
+        ]),
+      );
+    }
+    if (path === "/blog") {
+      assert.equal(page["@type"], "CollectionPage");
+      assert.equal(page.mainEntity["@type"], "ItemList");
+      assert.deepEqual(
+        page.mainEntity.itemListElement.map((item) => item.url),
+        [...doc.querySelectorAll('main a[href^="/blog/"]')].map((a) => a.href),
+      );
+    }
+    if (path.startsWith("/blog/")) {
+      const post = entity("BlogPosting");
+      assert.equal(post.mainEntityOfPage["@id"], url);
+      assert.equal(post.headline, doc.querySelector("h1").textContent);
+      assert.equal(post.datePublished, doc.querySelector("article time").dateTime);
+    }
+  }
   if (file.startsWith("blog/")) {
     assert(doc.querySelector("article header img"), path + " cover");
     assert(doc.querySelector("article time[datetime]"), path + " date");
@@ -52,10 +128,6 @@ for (const file of [
       path + " related",
     );
     assert(!doc.querySelector('main section a[href="' + path + '"]'), path + " self");
-    const ld = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) =>
-      JSON.parse(s.textContent),
-    );
-    assert(ld.some((o) => o["@type"] === "Article"));
   }
   if (path === "/support") assert(doc.querySelector('a[href^="mailto:cvfast-contact@gmail.com"]'));
   if (path === "/privacy") assert.equal(doc.querySelectorAll("article section").length, 12);
@@ -140,15 +212,43 @@ for (const [page, doc] of routes) {
   }
 }
 for (const doc of routes.values()) doc.defaultView.close();
-const sitemap = fs.readFileSync(dir + "sitemap.xml.body", "utf8");
-assert(sitemap.includes("https://clevercv.site/privacy"));
-for (const path of articlePaths) {
-  assert(
-    sitemap.includes("https://clevercv.site/" + path.slice(0, -5) + "</loc>"),
-    path + " sitemap",
-  );
+const expectedPages = [...routes.values()]
+  .filter((d) => !d.URL.endsWith("/_not-found"))
+  .map((d) => d.URL)
+  .sort();
+const expectedPosts = expectedPages.filter((url) => url.includes("/blog/"));
+function xmlValues(file, selector) {
+  const dom = new JSDOM(fs.readFileSync(dir + file + ".body", "utf8"), {
+    contentType: "application/xml",
+  });
+  const values = [...dom.window.document.querySelectorAll(selector)].map((el) => el.textContent);
+  dom.window.close();
+  return values;
 }
-assert(fs.readFileSync(dir + "robots.txt.body", "utf8").includes("sitemap.xml"));
+assert.deepEqual(xmlValues("sitemap.xml", "loc").sort(), expectedPages);
+// Every generated catalogue must be invalidated by the Sanity posts webhook.
+for (const file of ["sitemap.xml", "rss.xml", "llms.txt"]) {
+  const { headers } = JSON.parse(fs.readFileSync(dir + file + ".meta", "utf8"));
+  assert(headers["x-next-cache-tags"].split(",").includes("posts"), file + " cache tag");
+}
+const postLinks = xmlValues("rss.xml", "item > link");
+assert.deepEqual(postLinks.slice().sort(), expectedPosts);
+assert.deepEqual(xmlValues("rss.xml", "item > guid"), postLinks);
+const llms = fs.readFileSync(dir + "llms.txt.body", "utf8");
+assert.deepEqual(
+  [...llms.matchAll(/\]\((https:\/\/clevercv\.site\/blog\/[^)]+)\)/g)].map((m) => m[1]),
+  postLinks,
+);
+const icons = JSON.parse(fs.readFileSync(dir + "manifest.webmanifest.body", "utf8")).icons;
+for (const { src, sizes } of icons) {
+  const png = fs.readFileSync(src === "/icon.png" ? "src/app/icon.png" : "public" + src);
+  assert.equal(sizes, png.readUInt32BE(16) + "x" + png.readUInt32BE(20));
+}
+const robots = fs.readFileSync(dir + "robots.txt.body", "utf8");
+assert(robots.includes("User-Agent: OAI-SearchBot"));
+assert(robots.includes("User-Agent: *"));
+assert(robots.includes("Allow: /"));
+assert(robots.includes("Sitemap: https://clevercv.site/sitemap.xml"));
 assert(
   Object.keys(JSON.parse(fs.readFileSync(".next/server/app-paths-manifest.json"))).some((p) =>
     p.includes("/studio/"),
@@ -161,5 +261,5 @@ console.log(
   articlePaths.length,
   "articles,",
   count,
-  "internal links and anchors, canonical URLs, covers, schema, sitemap and Studio route",
+  "internal links and anchors, canonical URLs, share cards, schema, sitemap, RSS, llms.txt, icons and Studio route",
 );
