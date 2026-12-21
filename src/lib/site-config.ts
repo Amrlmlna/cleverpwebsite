@@ -4,7 +4,8 @@ export const siteConfig = {
   description:
     "Simpan pengalaman di Career Bank, sesuaikan CV dengan screenshot lowongan, edit draf, unduh PDF, dan pantau lamaranmu di CleverCV.",
   title: "CleverCV | Buat CV dengan AI untuk Tiap Lowongan",
-  ogImage: "/og-default.png",
+  publisher: "Clever Labs",
+  ogImage: "/share/home",
   author: "Amirul",
   creator: "CleverCV",
   links: {

@@ -12,6 +12,7 @@
     "test:home": "node --test scripts/home-interactions.test.mjs src/components/home/flight.test.mjs src/components/home/play.test.mjs"
   },
   "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@portabletext/react": "^6.2.0",
     "@portabletext/types": "^4.0.2",
     "@sanity/image-url": "^2.1.1",
