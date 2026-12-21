@@ -34,7 +34,8 @@ function components(published: ReadonlySet<string>) {
         return (
           <figure>
             <Image
-              src={urlFor(value).width(800).url()}
+              unoptimized
+              src={urlFor(value).width(800).fit("max").auto("format").url()}
               alt={value.alt ?? ""}
               width={800}
               height={450}

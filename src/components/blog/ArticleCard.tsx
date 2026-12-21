@@ -44,7 +44,7 @@ export function Cover({ story, priority = false }: { story: Story; priority?: bo
           src={story.cover}
           alt={story.alt}
           fill
-          sizes="(max-width:760px) 90vw, 640px"
+          unoptimized
           loading={loading}
         />
       ) : (
