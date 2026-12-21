@@ -734,16 +734,6 @@
   z-index: -1;
 }
 
-.closing::before {
-  content: "";
-  position: absolute;
-  right: 29%;
-  bottom: 11%;
-  width: 21%;
-  aspect-ratio: 2.5;
-  background: url("/home/trail.svg") center/contain no-repeat;
-  z-index: -2;
-}
 .foot {
   flex-wrap: wrap;
   padding: 2% 5%;
@@ -1180,9 +1170,6 @@
     bottom: -5%;
   }
 
-  .closing::before {
-    display: none;
-  }
   .foot {
     flex-wrap: wrap;
     padding: 20px 5% 36px;

@@ -53,6 +53,30 @@
   left: -80px;
   top: -50px;
 }
+/* Anchor the last dash at the rear fold in the plane's own coordinates.
+   The stationary plane also uses this when motion is disabled. */
+.landing::before,
+[data-flying="landed"] .glider::before {
+  content: "";
+  position: absolute;
+  right: 80%;
+  top: 83%;
+  width: 184%;
+  aspect-ratio: 300 / 112;
+  background: url("/home/trail.svg") center / contain no-repeat;
+}
+@media (max-width: 1050px) {
+  .landing::before,
+  [data-flying="landed"] .glider::before {
+    width: 146%;
+  }
+}
+@media (min-width: 761px) and (max-width: 825px) {
+  .landing::before,
+  [data-flying="landed"] .glider::before {
+    width: 122%;
+  }
+}
 .glider img,
 .launch img,
 .landing img {
@@ -60,6 +84,12 @@
   height: auto;
 }
 @media (max-width: 760px) {
+  .landing::before,
+  [data-flying="landed"] .glider::before {
+    right: 64%;
+    top: 79%;
+    width: 132%;
+  }
   .glider {
     top: -75.43px;
   }
@@ -96,8 +126,21 @@
       touchdown 0.5s ease-out,
       glide 3.6s 0.5s ease-in-out infinite;
   }
+  [data-flying="landed"] .glider::before {
+    animation: trace 0.55s ease-out backwards;
+  }
   .launch {
     animation: appear 0.75s 0.35s ease-out backwards;
+  }
+}
+@keyframes trace {
+  from {
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
   }
 }
 @keyframes launch {
