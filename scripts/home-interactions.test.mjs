@@ -232,6 +232,7 @@ test("CleverCV landing page walkthrough and controls", (t) => {
           el(Flight),
           el("div", { "data-handheld": "" }),
           anchor("launch", 1110, 345, 260, 160),
+          el(Features),
           anchor("landing", 950, 5200, 160, 100),
         ),
       ),
@@ -243,19 +244,60 @@ test("CleverCV landing page walkthrough and controls", (t) => {
   Object.defineProperty(scene, "offsetHeight", { value: 5700 });
   Object.defineProperty(main, "offsetWidth", { value: 1440 });
   Object.defineProperty(find("[data-handheld]"), "offsetHeight", { value: 900 });
+  const feature = find("#fitur");
+  const measure = (node, top, height, parent) =>
+    Object.defineProperties(node, {
+      offsetParent: { value: parent },
+      offsetTop: { value: top },
+      offsetHeight: { value: height },
+    });
+  measure(feature, 1930, 840, main);
+  measure(feature.firstElementChild, 0, 186, feature);
+  feature.querySelectorAll("article").forEach((card, i) => {
+    measure(card, i === 1 ? 257 : 286, 480, feature);
+  });
   resize();
   frame();
-  assert.equal(scene.dataset.flying, "true");
+  assert.equal(scene.dataset.flying, "launch");
   assert.match(plane.style.transform, /1240px,425px/);
-  const scrollTo = (y) => {
+  let clock = performance.now();
+  function tick() {
+    const draw = frame;
+    frame = undefined;
+    draw((clock += 16));
+  }
+  const scrollTo = (y, settle = true) => {
     global.scrollY = y;
     w.dispatchEvent(new w.Event("scroll"));
-    frame();
+    tick();
+    if (settle) {
+      for (let i = 0; frame && i < 32; i++) tick();
+      assert.equal(frame, undefined, "stops scheduling frames when settled");
+    }
   };
   scrollTo(350);
+  assert.equal(scene.dataset.flying, "flying");
+  assert.match(plane.querySelector("path").getAttribute("d"), /^M/);
   assert.doesNotMatch(plane.style.transform, /1240px,425px/);
   assert.notEqual(find("[data-handheld]").style.getPropertyValue("--phone-y"), "0px");
+  // At this scroll depth the heading is near the top of a 900px viewport.
+  const sample = (y) => {
+    scrollTo(y);
+    const [, x, top] = plane.style.transform.match(/^translate3d\(([\d.]+)px,\s*([\d.]+)px,/);
+    assert(Number(top) > 2116 && Number(top) < 2187, "inside the gap above the raised card");
+    return Number(x);
+  };
+  assert(sample(1665) < 288);
+  scrollTo(1840, false);
+  const moving = plane.style.transform;
+  assert(frame, "wheel travel continues between scroll events");
+  const center = sample(1840);
+  assert.notEqual(plane.style.transform, moving);
+  assert(center > 648 && center < 810);
+  assert(sample(1990) > 1152);
+  assert.equal(sample(1840), center, "reverse scroll retraces the crossing");
   scrollTo(4800);
+  assert.equal(scene.dataset.flying, "landed");
   assert.match(plane.style.transform, /1030px,5250px/);
   scrollTo(0);
   assert.match(plane.style.transform, /1240px,425px/);

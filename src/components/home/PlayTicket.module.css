@@ -30,6 +30,8 @@
   right: calc(-1 * var(--notch));
 }
 .body {
+  position: relative;
+  z-index: 4;
   margin: 0 auto;
   padding: 42px 24px;
   min-height: 337px;

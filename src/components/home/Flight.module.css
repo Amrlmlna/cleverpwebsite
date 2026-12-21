@@ -22,14 +22,29 @@
   width: 0;
   height: 0;
   z-index: 3;
-  display: none;
+  visibility: hidden;
 }
 [data-flying] .flight {
-  display: block;
+  visibility: visible;
 }
 [data-flying] .launch,
 [data-flying] .landing {
   visibility: hidden;
+}
+.trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 3 9;
+}
+.attitude {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
 }
 .glider {
   display: block;
@@ -61,11 +76,28 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .glider {
+  .glider picture {
+    display: block;
+  }
+  [data-flying] .glider picture {
     animation: launch 0.85s 0.35s cubic-bezier(0.13, 0.72, 0.18, 1) backwards;
   }
-  .glider img {
+  [data-flying="flying"] .glider picture,
+  [data-flying="landed"] .glider picture {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+  [data-flying="launch"] .glider img {
     animation: glide 3.6s ease-in-out infinite;
+  }
+
+  [data-flying="landed"] .glider {
+    animation:
+      touchdown 0.5s ease-out,
+      glide 3.6s 0.5s ease-in-out infinite;
+  }
+  .launch {
+    animation: appear 0.75s 0.35s ease-out backwards;
   }
 }
 @keyframes launch {
@@ -81,5 +113,18 @@
 @keyframes glide {
   50% {
     transform: translate(-1.5%, -5%) rotate(-1.7deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: -12% 6%;
+  }
+}
+@keyframes touchdown {
+  45% {
+    translate: 1.8% -4%;
+    rotate: -2deg;
   }
 }
