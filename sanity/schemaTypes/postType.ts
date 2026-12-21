@@ -1,4 +1,11 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
+
+const alt = defineField({
+  name: "alt",
+  type: "string",
+  title: "Alternative text",
+  description: "Describe the image for readers who cannot see it. Leave empty for decoration.",
+});
 
 export const postType = defineType({
   name: "post",
@@ -16,7 +23,29 @@ export const postType = defineType({
       title: "Slug",
       type: "slug",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      description: "Keep published URLs stable. Add an old slug below before renaming.",
+      validation: (rule) =>
+        rule
+          .required()
+          .custom(
+            (value) =>
+              !value?.current ||
+              /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current) ||
+              "Use lowercase words separated by hyphens.",
+          ),
+    }),
+    defineField({
+      name: "previousSlugs",
+      title: "Previous article slugs",
+      type: "array",
+      description: "Enter each old slug without /blog/. Published URLs take precedence.",
+      of: [
+        defineArrayMember({
+          type: "string",
+          validation: (rule) => rule.required().regex(/^[^/?#]+$/),
+        }),
+      ],
+      validation: (rule) => rule.unique(),
     }),
     defineField({
       name: "description",
@@ -35,13 +64,13 @@ export const postType = defineType({
       name: "author",
       title: "Author",
       type: "string",
-      initialValue: "Amirul",
+      initialValue: "Tim CleverCV",
     }),
     defineField({
       name: "authorRole",
       title: "Author Role",
       type: "string",
-      initialValue: "Creator, CleverCV",
+      initialValue: "Clever Labs",
     }),
     defineField({
       name: "category",
@@ -75,10 +104,59 @@ export const postType = defineType({
       title: "Main Image",
       type: "image",
       options: { hotspot: true },
+      fields: [alt],
+    }),
+    defineField({
+      name: "seo",
+      title: "Search and social previews",
+      type: "object",
+      description: "Leave blank to use the article title, summary and cover.",
+      fields: [
+        defineField({
+          name: "title",
+          type: "string",
+          validation: (rule) => rule.max(65).warning(),
+        }),
+        defineField({
+          name: "description",
+          type: "text",
+          rows: 3,
+          validation: (rule) => rule.max(160).warning(),
+        }),
+        defineField({
+          name: "image",
+          title: "Social preview image",
+          type: "image",
+          options: { hotspot: true },
+          fields: [alt],
+        }),
+      ],
+    }),
+    defineField({
+      name: "homeRank",
+      title: "Homepage guide order",
+      type: "number",
+      description: "Choose 1, 2 or 3 to feature a guide. Newer posts win ties.",
+      validation: (rule) => rule.integer().min(1).max(3),
+    }),
+    defineField({
+      name: "relatedPosts",
+      type: "array",
+      description: "Pick up to three guides in reading order. Other slots use tags and category.",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "post" }],
+          weak: true,
+          options: { disableNew: true },
+        }),
+      ],
+      validation: (rule) => rule.max(3).unique(),
     }),
     defineField({
       name: "body",
       title: "Body",
+      validation: (rule) => rule.required().min(1),
       type: "array",
       of: [
         {
@@ -108,6 +186,10 @@ export const postType = defineType({
                   {
                     name: "href",
                     type: "url",
+                    validation: (rule) =>
+                      rule
+                        .required()
+                        .uri({ allowRelative: true, scheme: ["http", "https", "mailto"] }),
                     title: "URL",
                   },
                 ],
@@ -118,13 +200,7 @@ export const postType = defineType({
         {
           type: "image",
           options: { hotspot: true },
-          fields: [
-            {
-              name: "alt",
-              type: "string",
-              title: "Alternative text",
-            },
-          ],
+          fields: [alt],
         },
       ],
     }),
