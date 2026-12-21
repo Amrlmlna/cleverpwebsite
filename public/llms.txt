@@ -9,6 +9,7 @@ Pengguna dapat mengimpor CV lama atau mencatat pengalaman di Career Bank. Clever
 - [CleverCV](https://clevercv.site/): contoh penyesuaian CV, fitur, akses Gratis dan Pro, serta pertanyaan umum.
 - [Google Play](https://play.google.com/store/apps/details?id=com.clevermaster.app): unduh aplikasi Android resmi.
 - [Pusat bantuan](https://clevercv.site/support)
+- [Kebijakan privasi](https://clevercv.site/privacy)
 - [Syarat dan ketentuan](https://clevercv.site/terms)
 
 ## Panduan

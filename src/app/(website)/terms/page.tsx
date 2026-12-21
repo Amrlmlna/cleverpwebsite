@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import TermsContent from "@/components/legal/TermsContent";
+import LegalReader from "@/components/legal/LegalReader";
+import { TERMS_DOCUMENTS } from "@/lib/legal/terms-data";
 import { siteConfig } from "@/lib/site-config";
 
 const TITLE = "Syarat & Ketentuan | CleverCV";
@@ -47,7 +48,7 @@ export default function TermsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <TermsContent />
+      <LegalReader documents={TERMS_DOCUMENTS} />
     </>
   );
 }

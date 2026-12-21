@@ -42,6 +42,7 @@ export function Footer({ home }: Props) {
       <nav aria-label="Tautan lainnya">
         <Link href="/blog">Blog</Link>
         <Link href="/support">Bantuan</Link>
+        <Link href="/privacy">Privasi</Link>
         <Link href="/terms">Syarat &amp; Ketentuan</Link>
       </nav>
       <small>© Clever Labs {new Date().getFullYear()}</small>
