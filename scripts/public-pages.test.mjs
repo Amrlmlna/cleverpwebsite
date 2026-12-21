@@ -244,3 +244,72 @@ test("article lookups revalidate published posts and handle missing or ambiguous
   assert.equal(await previousArticlePath("unknown"), null);
   assert.equal(await previousArticlePath("hack-lamar-kerja-cepat-pakai-ai"), "/#cara");
 });
+
+test("feed text stays in its own XML node and Markdown link", () => {
+  const { rss, llms } = require("../src/lib/feeds.ts");
+  const item = {
+    title: "CV [PDF] & <contoh>\nuntukmu",
+    slug: "cv-pdf",
+    description: "A & B </description>\u0001",
+    dateISO: "2026-12-20T09:24:00.000Z",
+  };
+  const feed = new JSDOM(rss([item]), { contentType: "application/xml" });
+  const node = feed.window.document.querySelector("item");
+  assert.equal(node.querySelector("title").textContent, item.title);
+  assert.equal(node.querySelector("description").textContent, item.description.slice(0, -1));
+  assert.equal(node.querySelector("pubDate").textContent, "Sun, 20 Dec 2026 09:24:00 GMT");
+  assert.equal(node.querySelector("link").textContent, "https://clevercv.site/blog/cv-pdf");
+  feed.window.close();
+  assert(
+    llms([item]).includes("[CV \\[PDF\\] & <contoh> untukmu](https://clevercv.site/blog/cv-pdf)"),
+  );
+  assert(!rss([]).includes("<item>"));
+});
+
+test("Sanity titles cannot close the structured data script", () => {
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const StructuredData = require("../src/components/StructuredData.tsx").default;
+  const title = "</script><script>alert(1)</script>";
+  const markup = renderToStaticMarkup(
+    React.createElement(StructuredData, { page: "blog", articles: [{ slug: "sample", title }] }),
+  );
+  const fragment = JSDOM.fragment(markup);
+  assert.equal(fragment.querySelectorAll("script").length, 1);
+  const graph = JSON.parse(fragment.querySelector("script").textContent)["@graph"];
+  const collection = graph.find((node) => node["@type"] === "CollectionPage");
+  assert.equal(collection.mainEntity.itemListElement[0].name, title);
+});
+
+test("revalidation rejects missing, empty and incorrect credentials", async () => {
+  const { POST } = require("../src/app/api/revalidate/route.ts");
+  const saved = process.env.SANITY_REVALIDATE_SECRET;
+  try {
+    for (const [expected, actual] of [
+      ["", ""],
+      ["test", null],
+      ["test", ""],
+      ["test", "fake"],
+    ]) {
+      process.env.SANITY_REVALIDATE_SECRET = expected;
+      const headers = actual === null ? {} : { "x-revalidate-secret": actual };
+      const response = await POST(
+        new Request("https://clevercv.site/api/revalidate", { method: "POST", headers }),
+      );
+      assert.equal(response.status, 401);
+    }
+  } finally {
+    if (saved === undefined) delete process.env.SANITY_REVALIDATE_SECRET;
+    else process.env.SANITY_REVALIDATE_SECRET = saved;
+  }
+});
+
+test("unknown share cards return a cacheable non-empty 404", async (t) => {
+  const { sanityClient } = require("../src/lib/sanity.ts");
+  t.mock.method(sanityClient, "fetch", async () => []);
+  const { GET } = require("../src/app/share/[...path]/route.tsx");
+  const response = await GET(new Request("https://clevercv.site/share/blog/missing"), {
+    params: Promise.resolve({ path: ["blog", "missing"] }),
+  });
+  assert.equal(response.status, 404);
+  assert((await response.text()).length > 0);
+});
