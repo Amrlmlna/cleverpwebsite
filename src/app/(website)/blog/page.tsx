@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import BlogGrid from "@/components/BlogGrid";
 import { getAllArticles, toStory } from "@/lib/articles";
 import type { Metadata } from "next";
@@ -11,8 +12,14 @@ export const metadata: Metadata = {
     "Panduan praktis untuk menulis CV, memilih pengalaman yang relevan, dan memantau lamaran kerja.",
   alternates: { canonical: "/blog" },
 };
-export default async function BlogPage() {
+async function PublishedArticles() {
   const articles = await getAllArticles();
+  return <BlogGrid articles={articles.map(toStory)} />;
+}
+
+// Keep the loading boundary on the index. Streaming before a slug resolves
+// would commit a 200 status for retired URLs and missing articles.
+export default function BlogPage() {
   return (
     <div className={s.wrap}>
       <header className={s.head}>
@@ -22,7 +29,15 @@ export default async function BlogPage() {
         </div>
         <Image src="/home/sticker-pencil.png" width={145} height={136} alt="" />
       </header>
-      <BlogGrid articles={articles.map(toStory)} />
+      <Suspense
+        fallback={
+          <div className={s.loading} role="status">
+            Memuat artikel.
+          </div>
+        }
+      >
+        <PublishedArticles />
+      </Suspense>
     </div>
   );
 }
