@@ -4,10 +4,12 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 const dir = ".next/server/app/";
 const routes = new Map();
-const articlePaths = fs
-  .readdirSync(dir + "blog")
-  .filter((p) => p.endsWith(".html"))
-  .map((p) => "blog/" + p);
+// The running server also caches redirects and 404s as .html files. Count
+// only article URLs produced by generateStaticParams at build time.
+const manifest = JSON.parse(fs.readFileSync(".next/prerender-manifest.json", "utf8"));
+const articlePaths = Object.keys(manifest.routes)
+  .filter((p) => p.startsWith("/blog/"))
+  .map((p) => p.slice(1) + ".html");
 assert(articlePaths.length, "Expected at least one published article");
 for (const file of [
   "index.html",
@@ -140,6 +142,12 @@ for (const [page, doc] of routes) {
 for (const doc of routes.values()) doc.defaultView.close();
 const sitemap = fs.readFileSync(dir + "sitemap.xml.body", "utf8");
 assert(sitemap.includes("https://clevercv.site/privacy"));
+for (const path of articlePaths) {
+  assert(
+    sitemap.includes("https://clevercv.site/" + path.slice(0, -5) + "</loc>"),
+    path + " sitemap",
+  );
+}
 assert(fs.readFileSync(dir + "robots.txt.body", "utf8").includes("sitemap.xml"));
 assert(
   Object.keys(JSON.parse(fs.readFileSync(".next/server/app-paths-manifest.json"))).some((p) =>
