@@ -1,6 +1,7 @@
 import Navbar, { Footer } from "@/components/Navbar";
 import { siteFonts } from "@/lib/site-fonts";
 import { faq } from "@/lib/help";
+import { homeGuides } from "@/lib/guide-selection";
 import { getAllArticles } from "@/lib/articles";
 import { siteConfig } from "@/lib/site-config";
 import Link from "next/link";
@@ -20,12 +21,6 @@ const listing = siteConfig.links.playStore;
 export const revalidate = 3600;
 
 const note = Caveat({ subsets: ["latin"], variable: "--hand" });
-
-const featured = [
-  "cara-buat-cv-fresh-graduate-lolos-ats",
-  "cara-menyesuaikan-cv-dengan-deskripsi-lowongan",
-  "tips-apply-banyak-loker-tanpa-burnout",
-];
 
 const schema = {
   "@context": "https://schema.org",
@@ -123,11 +118,9 @@ function Hero() {
 
 async function Guides() {
   const posts = await getAllArticles().catch(() => []);
-  const valid = posts.filter((post) => post.title && post.slug);
-  const selected = featured.map((slug) => valid.find((post) => post.slug === slug));
-  const others = valid.filter((post) => !featured.includes(post.slug));
+  const selected = homeGuides(posts);
   const icons = ["folder", "search", "send"];
-  if (!valid.length)
+  if (!selected.length)
     return (
       <p data-reveal="">
         Temukan panduan menulis CV, memilih pengalaman yang relevan, dan memantau lamaran di{" "}
@@ -139,9 +132,7 @@ async function Guides() {
     );
   return (
     <div>
-      {selected.map((match, index) => {
-        const post = match ?? others.shift();
-        if (!post) return null;
+      {selected.map((post, index) => {
         return (
           <Link data-reveal="guide" className={s.guide} key={post.slug} href={"/blog/" + post.slug}>
             <Image src={"/home/" + icons[index] + ".png"} width={79} height={76} alt="" />

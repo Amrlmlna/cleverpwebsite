@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Mail, ArrowUpRight } from "lucide-react";
 import { TERMS_CONTACT_EMAIL } from "@/lib/legal/terms-data";
 import { siteConfig } from "@/lib/site-config";
+import { getAllArticles } from "@/lib/articles";
 import { faq } from "@/lib/help";
 import s from "@/components/public.module.css";
 
@@ -19,7 +20,9 @@ const topics = [
     "Baca kebijakan privasi",
   ],
 ];
-export default function SupportPage() {
+export default async function SupportPage() {
+  const articles = await getAllArticles().catch(() => []);
+  const live = new Set(articles.map((a) => "/blog/" + a.slug));
   return (
     <div className={s.wrap}>
       <header className={s.head}>
@@ -40,9 +43,11 @@ export default function SupportPage() {
             <details key={q} name="pertanyaan">
               <summary>{q}</summary>
               <p>{a}</p>
-              <Link className={s.textLink} href={href}>
-                {label} →
-              </Link>
+              {(!href.startsWith("/blog/") || live.has(href)) && (
+                <Link className={s.textLink} href={href}>
+                  {label} →
+                </Link>
+              )}
             </details>
           ))}
         </section>
