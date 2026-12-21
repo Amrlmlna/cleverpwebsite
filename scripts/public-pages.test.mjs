@@ -159,3 +159,88 @@ test("screenshot guide link follows publication state", () => {
   assert.equal(articleHref("https://example.org/guide", new Set()), "https://example.org/guide");
   assert.equal(articleHref("#heading", new Set()), "#heading");
 });
+
+test("homepage prioritizes ranked articles, keeps the curated path and fills gaps", () => {
+  const { homeGuides } = require("../src/lib/guide-selection.ts");
+  const posts = [
+    { slug: "latest" },
+    { slug: "cara-mencatat-dan-memantau-lamaran-kerja" },
+    { slug: "cara-impor-cv-lama-ke-career-bank" },
+    { slug: "pinned", homeRank: 1 },
+    { slug: "other", homeRank: 3 },
+  ];
+  assert.deepEqual(homeGuides(posts), [posts[3], posts[4], posts[2]]);
+  assert.deepEqual(homeGuides(posts.slice(0, 3)), [posts[2], posts[1], posts[0]]);
+  assert.deepEqual(homeGuides([]), []);
+});
+
+test("related guides ignore missing, duplicate and self references before tag fallback", () => {
+  const { relatedGuides } = require("../src/lib/guide-selection.ts");
+  const article = {
+    slug: "self",
+    category: "cv",
+    tags: ["import"],
+    related: ["gone", "self", "c", "c"],
+  };
+  const cards = [
+    { slug: "a", category: "cv", tags: [] },
+    { slug: "b", category: "tools", tags: ["import"] },
+    { slug: "c", category: "tools", tags: [] },
+  ];
+  assert.deepEqual(relatedGuides(article, [article, ...cards]), [cards[2], cards[1], cards[0]]);
+});
+
+test("a social preview can override the cover without changing the article card", () => {
+  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID = "fixture";
+  process.env.NEXT_PUBLIC_SANITY_DATASET = "production";
+  const { articlePreview, toStory } = require("../src/lib/articles.ts");
+  const article = {
+    title: "Guide",
+    description: "Intro",
+    mainImage: { asset: { _ref: "image-abc123-1600x900-png" }, alt: "Cover" },
+  };
+  const preview = articlePreview({
+    ...article,
+    seo: {
+      title: " Search ",
+      description: "  ",
+      image: { asset: { _ref: "image-def456-1600x900-png" }, alt: "Share" },
+    },
+  });
+  assert.equal(preview.title, "Search");
+  assert.equal(preview.description, "Intro");
+  assert.equal(preview.alt, "Share");
+  assert.match(preview.image, /def456/);
+  assert.equal(new URL(preview.image).searchParams.get("h"), "630");
+  assert.match(toStory(article).cover, /abc123/);
+  assert.equal(articlePreview({ ...article, seo: {} }).alt, "Cover");
+  assert.equal(articlePreview({ title: "Guide" }).image, "");
+});
+
+test("article lookups revalidate published posts and handle missing or ambiguous slugs", async (t) => {
+  const { sanityClient } = require("../src/lib/sanity.ts");
+  const {
+    previousArticlePath,
+    getArticleBySlug,
+    getAllArticles,
+  } = require("../src/lib/articles.ts");
+  const { previousSlugQuery, allPostsQuery } = require("../src/lib/queries.ts");
+  const client = sanityClient.config();
+  assert.equal(client.perspective, "published");
+  assert.equal(client.useCdn, false);
+  t.mock.method(sanityClient, "fetch", async (query, params, opts) => {
+    assert.deepEqual(opts.next.tags, ["posts"]);
+    assert(opts.next.revalidate > 0);
+    if (query === previousSlugQuery)
+      return { old: ["current"], conflict: ["a", "b"], same: ["same"] }[params.slug] ?? [];
+    if (query === allPostsQuery) return [{ title: "A", slug: "a" }, { title: "B" }];
+    return null;
+  });
+  assert.equal((await getAllArticles()).length, 1);
+  assert.equal(await getArticleBySlug("unknown"), null);
+  assert.equal(await previousArticlePath("old"), "/blog/current");
+  assert.equal(await previousArticlePath("conflict"), null);
+  assert.equal(await previousArticlePath("same"), null);
+  assert.equal(await previousArticlePath("unknown"), null);
+  assert.equal(await previousArticlePath("hack-lamar-kerja-cepat-pakai-ai"), "/#cara");
+});

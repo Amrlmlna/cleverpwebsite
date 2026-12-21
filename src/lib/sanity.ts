@@ -8,7 +8,8 @@ export const sanityClient = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: true,
+  // Next caches the published queries by tag. Refetch from origin after a webhook.
+  useCdn: false,
   perspective: "published",
 });
 

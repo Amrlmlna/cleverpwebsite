@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Share from "@/components/blog/Share";
@@ -6,11 +6,18 @@ import { ArticleCard, Cover } from "@/components/blog/ArticleCard";
 import s from "@/components/blog/blog.module.css";
 import p from "@/components/public.module.css";
 import PortableText from "@/components/blog/PortableText";
-import { getAllArticles, getArticleBySlug, toStory, relatedArticles } from "@/lib/articles";
+import {
+  getAllArticles,
+  getArticleBySlug,
+  toStory,
+  articlePreview,
+  previousArticlePath,
+  relatedArticles,
+} from "@/lib/articles";
 import { siteConfig } from "@/lib/site-config";
 import type { Metadata } from "next";
 
-export const revalidate = false;
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const articles = await getAllArticles();
@@ -26,28 +33,32 @@ export async function generateMetadata({
   const article = await getArticleBySlug(slug);
   if (!article) return { title: "Artikel tidak ditemukan" };
 
-  const { cover } = toStory(article);
+  const preview = articlePreview(article);
+  const images = preview.image
+    ? [{ url: preview.image, alt: preview.alt, width: 1200, height: 630 }]
+    : [siteConfig.ogImage];
   return {
-    title: `${article.title} | CleverCV Blog`,
-    description: article.description,
+    title: `${preview.title} | CleverCV Blog`,
+    description: preview.description,
     alternates: {
       canonical: `/blog/${article.slug}`,
     },
     openGraph: {
-      title: article.title,
-      description: article.description,
+      title: preview.title,
+      description: preview.description,
       type: "article",
       url: "/blog/" + article.slug,
-      images: [cover || siteConfig.ogImage],
+      images,
       publishedTime: article.dateISO,
+      modifiedTime: article.updatedAt,
       authors: [article.author],
       siteName: siteConfig.name,
     },
     twitter: {
       card: "summary_large_image",
-      images: [cover || siteConfig.ogImage],
-      title: article.title,
-      description: article.description,
+      images,
+      title: preview.title,
+      description: preview.description,
     },
   };
 }
@@ -56,7 +67,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
 
-  if (!article) notFound();
+  if (!article) {
+    const next = await previousArticlePath(slug);
+    if (next) permanentRedirect(next);
+    notFound();
+  }
 
   const story = toStory(article);
   const articles = await getAllArticles();
@@ -70,9 +85,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     image: story.cover || undefined,
     description: article.description,
     datePublished: article.dateISO,
-    dateModified: article.dateISO,
+    dateModified: article.updatedAt || article.dateISO,
     author: {
-      "@type": "Person",
+      "@type": article.author === "Tim CleverCV" ? "Organization" : "Person",
       name: article.author,
     },
     publisher: {

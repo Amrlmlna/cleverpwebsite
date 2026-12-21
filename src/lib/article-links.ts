@@ -1,7 +1,9 @@
 import { siteConfig } from "./site-config";
 
 // An older Sanity article links to a guide that may be absent from the published feed.
-const screenshotGuide = "hack-lamar-kerja-cepat-pakai-ai";
+export function retiredGuide(slug: string) {
+  return slug === "hack-lamar-kerja-cepat-pakai-ai" ? "/#cara" : null;
+}
 export function articleHref(href: string | undefined, published: ReadonlySet<string>) {
   if (!href) return undefined;
   let url: URL;
@@ -12,7 +14,10 @@ export function articleHref(href: string | undefined, published: ReadonlySet<str
   }
   if (!["http:", "https:", "mailto:"].includes(url.protocol)) return undefined;
   if (url.origin !== siteConfig.url) return href;
-  if (url.pathname === "/blog/" + screenshotGuide && !published.has(screenshotGuide))
-    return "/#cara";
+  if (url.pathname.startsWith("/blog/")) {
+    const slug = url.pathname.slice(6);
+    const fallback = retiredGuide(slug);
+    if (fallback && !published.has(slug)) return fallback;
+  }
   return href.startsWith("#") ? href : url.pathname + url.search + url.hash;
 }

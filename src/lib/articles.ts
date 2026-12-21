@@ -1,6 +1,8 @@
 import type { Story } from "@/components/blog/ArticleCard";
+import { retiredGuide } from "./article-links";
+import { relatedGuides } from "./guide-selection";
 import { sanityClient } from "./sanity";
-import { allPostsQuery, postBySlugQuery, allSlugsQuery } from "./queries";
+import { allPostsQuery, postBySlugQuery, previousSlugQuery } from "./queries";
 import { urlFor } from "./image";
 import type { PortableTextBlock } from "@portabletext/types";
 
@@ -15,10 +17,17 @@ export interface Article {
   category: string;
   readTime: string;
   tags: string[];
-  content: string; // for backwards compat during migration
+  updatedAt?: string;
+  homeRank?: number;
+  related?: string[];
+  seo?: { title?: string; description?: string; image?: ArticleImage };
   body?: PortableTextBlock[];
-  mainImage?: unknown;
+  mainImage?: ArticleImage;
 }
+
+type ArticleImage = { asset?: { _ref?: string }; alt?: string };
+
+const cacheOptions = { next: { tags: ["posts"], revalidate: 3600 } };
 
 function formatArticle(raw: Record<string, unknown>): Article {
   const publishedAt = raw.publishedAt as string;
@@ -42,17 +51,20 @@ function formatArticle(raw: Record<string, unknown>): Article {
   return {
     slug: raw.slug as string,
     title: raw.title as string,
-    description: raw.description as string,
+    description: (raw.description as string) ?? "",
     date: hasDate ? `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "",
     dateISO: hasDate ? d.toISOString().slice(0, 10) : "",
-    author: (raw.author as string) ?? "Amirul",
-    role: (raw.authorRole as string) ?? "Creator, CleverCV",
+    author: (raw.author as string) ?? "Tim CleverCV",
+    role: (raw.authorRole as string) ?? "Clever Labs",
     category: (raw.category as string) ?? "Tips Karir",
     readTime: (raw.readTime as string) ?? "5 menit baca",
     tags: (raw.tags as string[]) ?? [],
-    content: "", // not used when body is present
+    updatedAt: raw._updatedAt as string | undefined,
+    homeRank: raw.homeRank as number | undefined,
+    seo: raw.seo as Article["seo"],
+    related: raw.related as string[] | undefined,
     body: raw.body as PortableTextBlock[] | undefined,
-    mainImage: raw.mainImage,
+    mainImage: raw.mainImage as ArticleImage,
   };
 }
 
@@ -60,7 +72,7 @@ export async function getAllArticles(): Promise<Article[]> {
   const posts = await sanityClient.fetch<Record<string, unknown>[]>(
     allPostsQuery,
     {},
-    { next: { tags: ["posts"] } },
+    cacheOptions,
   );
   return posts.filter((p) => p.title && p.slug).map(formatArticle);
 }
@@ -69,30 +81,39 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
   const post = await sanityClient.fetch<Record<string, unknown> | null>(
     postBySlugQuery,
     { slug },
-    { next: { tags: ["posts"] } },
+    cacheOptions,
   );
   if (!post) return null;
   return formatArticle(post);
 }
 
-export async function getAllSlugs(): Promise<string[]> {
-  const slugs = await sanityClient.fetch<{ slug: string }[]>(
-    allSlugsQuery,
-    {},
-    { next: { tags: ["posts"] } },
-  );
-  return slugs.map((s) => s.slug);
+export async function previousArticlePath(slug: string) {
+  const matches = await sanityClient.fetch<string[]>(previousSlugQuery, { slug }, cacheOptions);
+  // Never guess between conflicting redirects or follow an alias chain.
+  if (matches.length === 1 && matches[0] !== slug) return "/blog/" + encodeURIComponent(matches[0]);
+  return matches.length ? null : retiredGuide(slug);
 }
 
-export function getArticleImageUrl(image: unknown, width = 800): string {
-  if (!image) return "";
-  return urlFor(image).width(width).url();
+function imageUrl(image?: ArticleImage, social = false) {
+  if (!image?.asset?._ref) return "";
+  const builder = urlFor(image).width(1200);
+  return social ? builder.height(630).fit("crop").url() : builder.fit("max").auto("format").url();
+}
+
+export function articlePreview(article: Article) {
+  const seo = article.seo;
+  const image = seo?.image?.asset?._ref ? seo.image : article.mainImage;
+  return {
+    title: seo?.title?.trim() || article.title,
+    description: seo?.description?.trim() || article.description,
+    image: imageUrl(image, true),
+    alt: image?.alt ?? "",
+  };
 }
 
 export function toStory(article: Article): Story {
   const { slug, title, description, category, date, dateISO, readTime, author, tags, mainImage } =
     article;
-  const image = mainImage as { asset?: { _ref?: string }; alt?: string } | undefined;
   return {
     slug,
     title,
@@ -103,18 +124,11 @@ export function toStory(article: Article): Story {
     readTime,
     author,
     tags,
-    cover: image?.asset?._ref ? getArticleImageUrl(image, 1200) : "",
-    alt: image?.alt ?? "",
+    cover: imageUrl(mainImage),
+    alt: mainImage?.alt ?? "",
   };
 }
 
 export function relatedArticles(article: Article, articles: Article[]) {
-  const relevance = (item: Article) =>
-    Number(item.category === article.category) +
-    item.tags.filter((tag) => article.tags.includes(tag)).length * 2;
-  return articles
-    .filter((item) => item.slug !== article.slug)
-    .sort((a, b) => relevance(b) - relevance(a))
-    .slice(0, 3)
-    .map(toStory);
+  return relatedGuides(article, articles).map(toStory);
 }
