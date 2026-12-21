@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:routes": "node scripts/check-public-build.mjs",
-    "test:site": "npm run test:home && node --test scripts/public-pages.test.mjs",
+    "test:site": "npm run test:home && node --test scripts/public-pages.test.mjs scripts/analytics.test.mjs",
     "test:home": "node --test scripts/home-interactions.test.mjs src/components/home/flight.test.mjs src/components/home/play.test.mjs"
   },
   "dependencies": {
@@ -23,10 +23,12 @@
     "lucide-react": "^1.8.0",
     "next": "16.2.4",
     "next-sanity": "^12.4.5",
+    "posthog-node": "^6.13.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanity": "^5.24.0",
-    "tailwind-merge": "^3.5.0"
+    "tailwind-merge": "^3.5.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

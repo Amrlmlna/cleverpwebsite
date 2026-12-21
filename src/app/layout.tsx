@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Bricolage_Grotesque } from "next/font/google";
 import { siteConfig } from "@/lib/site-config";
+import WebAnalytics from "@/components/WebAnalytics";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -26,7 +27,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${figtree.variable} ${bricolage.variable} antialiased h-full`}>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        {children}
+        <WebAnalytics />
+      </body>
     </html>
   );
 }
