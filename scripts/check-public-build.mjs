@@ -35,6 +35,14 @@ for (const file of [
   assert.equal(doc.querySelectorAll("h1").length, 1, path + " h1");
   assert(doc.querySelector('footer a[href="/privacy"]'), path + " privacy");
   assert(doc.querySelector("header summary"), path + " menu");
+  // A generic launcher icon here can override the transparent tab marks.
+  const tabIcons = [...doc.querySelectorAll('link[rel="icon"]')];
+  assert.equal(tabIcons.length, 2, path + " tab icons");
+  assert(doc.querySelector('link[rel="apple-touch-icon"][href^="/apple-icon.png"]'), path + " Apple icon");
+  for (const mode of ["light", "dark"]) {
+    const icon = tabIcons.find((link) => link.media === `(prefers-color-scheme: ${mode})`);
+    assert.equal(icon?.getAttribute("href"), `/favicon-${mode}.png`, path + " " + mode);
+  }
   if (path !== "/_not-found")
     assert.equal(
       doc.querySelector("link[rel=canonical]")?.href,
@@ -262,7 +270,7 @@ assert.deepEqual(
 );
 const icons = JSON.parse(fs.readFileSync(dir + "manifest.webmanifest.body", "utf8")).icons;
 for (const { src, sizes } of icons) {
-  const png = fs.readFileSync(src === "/icon.png" ? "src/app/icon.png" : "public" + src);
+  const png = fs.readFileSync("public" + src);
   assert.equal(sizes, png.readUInt32BE(16) + "x" + png.readUInt32BE(20));
 }
 const robots = fs.readFileSync(dir + "robots.txt.body", "utf8");
