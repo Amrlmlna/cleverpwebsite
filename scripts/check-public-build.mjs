@@ -34,7 +34,7 @@ for (const file of [
   assert.equal(doc.querySelectorAll("main").length, 1, path + " main");
   assert.equal(doc.querySelectorAll("h1").length, 1, path + " h1");
   assert(doc.querySelector('footer a[href="/privacy"]'), path + " privacy");
-  assert(doc.querySelector("header summary"), path + " menu");
+  assert(doc.querySelector("header:has(summary) + main"), path + " navigation outside scrolling sections");
   // A generic launcher icon here can override the transparent tab marks.
   const tabIcons = [...doc.querySelectorAll('link[rel="icon"]')];
   assert.equal(tabIcons.length, 2, path + " tab icons");

@@ -17,7 +17,7 @@ function Brand({ home }: Props) {
 export default function Navbar({ home = false }: Props) {
   const start = home ? "" : "/";
   return (
-    <header className={s.nav}>
+    <header className={s.nav} data-home={home || undefined}>
       <nav aria-label="Bagian beranda">
         <Link href={start + "#cara"}>Cara kerja</Link>
         <Link href={start + "#fitur"}>Fitur</Link>

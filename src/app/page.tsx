@@ -64,7 +64,6 @@ function QR({ closing = false }) {
 function Hero() {
   return (
     <Journey>
-      <Navbar home />
       <h1 id="judul">
         <span data-reveal="hero">
           <Words>Beda loker,</Words>
@@ -130,6 +129,7 @@ export default function Home() {
       className={[s.site, reveals.motion, siteFonts, note.variable].join(" ")}
     >
       <StructuredData page="home" questions={faq} />
+      <Navbar home />
       <main>
         <Entrances />
         <Flight />

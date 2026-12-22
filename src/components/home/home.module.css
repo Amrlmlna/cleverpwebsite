@@ -1,4 +1,5 @@
 .site {
+  --nav-height: clamp(64px, 6.2vw, 88px);
   --ink: #282b4a;
   --paper: #fff3e6;
   --soft: #eeebda;
@@ -111,9 +112,18 @@
 }
 
 .nav {
-  position: relative;
-  padding: 1.65% 3.1% 1.65% 4.2%;
+  position: sticky;
+  top: 0;
   z-index: 2;
+  height: var(--nav-height);
+  flex-shrink: 0;
+  padding-inline: max(4.2%, 50% - 660px) max(3.1%, 50% - 676px);
+  background: rgb(255 243 230 / 94%);
+  backdrop-filter: blur(16px);
+}
+/* The hero artwork already reserves room for the header. */
+.nav[data-home] {
+  margin-bottom: calc(-1 * var(--nav-height));
 }
 .nav .brand {
   position: absolute;
@@ -126,12 +136,6 @@
 }
 .mobile {
   display: none;
-}
-.nav:has(details[open]) {
-  z-index: 5;
-}
-.hero:has(details[open] nav) {
-  z-index: 4;
 }
 @media (prefers-reduced-motion: no-preference) {
   .mobile details[open] nav,
@@ -148,8 +152,8 @@
   }
 }
 
-.site :where(section, footer) {
-  scroll-margin-top: 24px;
+.site :where(main, section, footer, :focus-visible) {
+  scroll-margin-top: calc(var(--nav-height) + 12px);
 }
 .hero h1 {
   z-index: 1;
@@ -281,7 +285,6 @@
 }
 .example {
   padding: 8.5% 5.4% 10% 5.8%;
-  scroll-margin: 100px;
   grid-template-columns: 41fr 56fr;
   gap: 3%;
   min-height: min(69.58vw, 1002px);
@@ -870,13 +873,7 @@
     pointer-events: none;
   }
   .nav {
-    position: relative;
-    inset: 0 0 auto;
-    min-height: 72px;
-    padding: 10px 5%;
-  }
-  .hero .nav {
-    position: absolute;
+    padding-inline: max(5%, 50% - 234px);
   }
   .nav > nav,
   .site .qr,
@@ -916,8 +913,11 @@
   .mobile nav {
     position: absolute;
     z-index: 3;
-    right: 5%;
+    right: max(5%, 50% - 234px);
     top: 94%;
+    max-height: calc(100dvh - var(--nav-height) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     display: grid;
     gap: 0;
     background: white;
@@ -1212,28 +1212,28 @@
   }
   /* Leave the navigation containers unfiltered so the links and the
      mobile menu always settle on their own sharp, interactive surfaces. */
-  .hero .nav > nav > a,
-  .hero .nav > .brand,
-  .hero .mobile > a,
-  .hero .mobile summary {
+  .nav[data-home] > nav > a,
+  .nav[data-home] > .brand,
+  .nav[data-home] .mobile > a,
+  .nav[data-home] .mobile summary {
     animation: arrive 0.52s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
     animation-delay: var(--nav-delay, 0ms);
   }
-  .hero .nav > nav:last-of-type,
-  .hero .mobile {
+  .nav[data-home] > nav:last-of-type,
+  .nav[data-home] .mobile {
     --nav-delay: 120ms;
   }
-  .hero .nav > .brand {
+  .nav[data-home] > .brand {
     --nav-delay: 90ms;
   }
-  .hero .nav > nav > a:nth-child(2),
-  .hero .mobile summary {
+  .nav[data-home] > nav > a:nth-child(2),
+  .nav[data-home] .mobile summary {
     animation-delay: calc(var(--nav-delay, 0ms) + 30ms);
   }
-  .hero .nav > nav > a:nth-child(3) {
+  .nav[data-home] > nav > a:nth-child(3) {
     animation-delay: calc(var(--nav-delay, 0ms) + 60ms);
   }
-  .hero .nav:focus-within :is(a, summary):focus-visible {
+  .nav[data-home]:focus-within :is(a, summary):focus-visible {
     animation-duration: 0s;
     animation-delay: 0s;
   }
@@ -1365,10 +1365,6 @@
   }
 }
 
-.nav {
-  max-width: 1440px;
-  margin: auto;
-}
 .site .foot nav {
   flex-wrap: wrap;
 }
@@ -1485,9 +1481,6 @@
 }
 .split > div:last-child {
   background: var(--paper);
-}
-.hero .nav {
-  z-index: 6;
 }
 
 .plans > div {

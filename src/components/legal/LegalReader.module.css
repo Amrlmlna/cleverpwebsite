@@ -38,8 +38,8 @@
   border-radius: 26px;
   font-size: 15px;
   position: sticky;
-  top: 24px;
-  max-height: calc(100svh - 48px);
+  top: calc(var(--nav-height) + 24px);
+  max-height: calc(100svh - var(--nav-height) - 48px);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -84,7 +84,6 @@
 .text section {
   border-top: 1px solid #282b4a33;
   padding: 38px 0;
-  scroll-margin-top: 12px;
 }
 .text > p,
 .text > aside {
