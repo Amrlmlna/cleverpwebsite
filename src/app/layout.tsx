@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import { Figtree, Bricolage_Grotesque } from "next/font/google";
 import { siteConfig } from "@/lib/site-config";
 import WebAnalytics from "@/components/WebAnalytics";
 import "./globals.css";
-
-const figtree = Figtree({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage-grotesque",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: siteConfig.title,
@@ -26,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${figtree.variable} ${bricolage.variable} antialiased h-full`}>
+    <html lang="id" className="antialiased h-full">
       <body className="min-h-full flex flex-col font-sans">
         {children}
         <WebAnalytics />

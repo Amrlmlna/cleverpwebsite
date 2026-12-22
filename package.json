@@ -17,9 +17,6 @@
     "@portabletext/types": "^4.0.2",
     "@sanity/image-url": "^2.1.1",
     "@sanity/vision": "^5.24.0",
-    "@tailwindcss/typography": "^0.5.19",
-    "clsx": "^2.1.1",
-    "framer-motion": "^12.38.0",
     "lucide-react": "^1.8.0",
     "next": "16.2.4",
     "next-sanity": "^12.4.5",
@@ -27,7 +24,6 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanity": "^5.24.0",
-    "tailwind-merge": "^3.5.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
