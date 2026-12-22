@@ -143,9 +143,9 @@
     animation-delay: 0.16s;
   }
 
-  .motion :is([data-reveal], footer > *):focus-within {
-    /* Cancelling animation-name restarts the whole card on blur. Keep
-       the same animation on its original clock while skipping to the end. */
+  /* Only keyboard focus should skip an entrance. Snapping on pointer
+     focus moves the target between pointerdown and pointerup. */
+  .motion :is([data-reveal], footer > *):is(:focus-visible, :has(:focus-visible)) {
     animation-delay: 0s !important;
     animation-duration: 0s !important;
     opacity: 1 !important;

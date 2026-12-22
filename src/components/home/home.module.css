@@ -1233,7 +1233,7 @@
   .hero .nav > nav > a:nth-child(3) {
     animation-delay: calc(var(--nav-delay, 0ms) + 60ms);
   }
-  .hero .nav:focus-within :is(a, summary):focus {
+  .hero .nav:focus-within :is(a, summary):focus-visible {
     animation-duration: 0s;
     animation-delay: 0s;
   }
@@ -1280,7 +1280,7 @@
   .card {
     transition: translate 0.25s ease-out;
   }
-  .card:focus-within {
+  .card:has(:focus-visible) {
     translate: 0 -5px;
   }
   @media (hover: hover) {
