@@ -4,7 +4,7 @@ The public site reads published Sanity posts. Studio runs at `/studio`. Use the 
 
 ## Run locally
 
-Use Node 22.22 or newer and `npm ci`. Put `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` in the ignored `.env.local`. Keep `SANITY_API_READ_TOKEN` and `SANITY_REVALIDATE_SECRET` server-side. The Sanity webhook calls `POST /api/revalidate` with the secret in `x-revalidate-secret`.
+Use Node 22.22 or newer and `npm ci`. Put `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` in the ignored `.env.local`. Public pages use published data and need no read token. Keep `SANITY_REVALIDATE_SECRET` server-side. The Sanity webhook calls `POST /api/revalidate` with the secret in `x-revalidate-secret`.
 
 ```sh
 npm run dev -- --port 3333

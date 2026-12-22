@@ -6,10 +6,7 @@ export const siteConfig = {
   title: "CleverCV | Buat CV dengan AI untuk Tiap Lowongan",
   publisher: "Clever Labs",
   ogImage: "/share/home",
-  author: "Amirul",
-  creator: "CleverCV",
   links: {
-    twitter: "https://twitter.com/clevercv",
     playStore: "https://play.google.com/store/apps/details?id=com.clevermaster.app&hl=id",
   },
 };
