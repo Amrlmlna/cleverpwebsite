@@ -76,12 +76,6 @@ export default function Handheld({ role, task, sentence }: Props) {
       document.removeEventListener("visibilitychange", schedule);
     };
   }, [step]);
-  const detail = [
-    "",
-    role + ". " + task,
-    "Staf Toko. Excel dan layanan pelanggan via WhatsApp",
-    role + ". " + sentence,
-  ][step];
 
   return (
     <div className={s.stage} data-handheld="">
@@ -109,7 +103,6 @@ export default function Handheld({ role, task, sentence }: Props) {
             interacted.current = true;
           }}
           className={s.screen}
-          aria-label={`Simulasi CleverCV. ${screens[step]}. ${detail} Tampilkan ${screens[(step + 1) % screens.length]}`}
           onKeyDown={(e) => {
             if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
             e.preventDefault();
@@ -142,7 +135,7 @@ export default function Handheld({ role, task, sentence }: Props) {
           }}
         >
           <span className={s.camera} />
-          <span className={s.content} key={step + role} aria-hidden="true">
+          <span className={s.content} key={step + role}>
             {step === 0 ? (
               <span className={s.logo}>
                 <SnapMark />
@@ -192,6 +185,9 @@ export default function Handheld({ role, task, sentence }: Props) {
             <span className={s.next}>
               {step === 3 ? "Ulangi" : step ? "Lanjut" : "Coba di sini"} <ChevronRight />
             </span>
+          </span>
+          <span className="sr-only">
+            . Simulasi CleverCV. Tampilkan {screens[(step + 1) % screens.length]}.
           </span>
         </button>
       </div>

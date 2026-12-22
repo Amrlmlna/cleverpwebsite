@@ -65,13 +65,25 @@ test("CleverCV landing page walkthrough and controls", async (t) => {
   const screen = "[data-handheld] button";
   assert(find("[data-plane=launch]"));
   assert(find("[data-handheld] svg path"));
-  assert.match(find(screen).textContent, /Coba di sini/);
+  const checkPhone = (label, next) => {
+    const button = find(screen);
+    assert(!button.hasAttribute("aria-label"), "Use the visible screen as the button name");
+    const action = [...button.querySelectorAll("span")].find(
+      (el) => el.textContent.trim() === label,
+    );
+    assert(action && !action.closest('[aria-hidden="true"]'), label + " must be accessible");
+    assert(button.textContent.includes("Tampilkan " + next));
+  };
+  checkPhone("Coba di sini", "Lowongan");
   click(screen);
   assert.match(find(screen).textContent, /Admin Penjualan/);
+  checkPhone("Lanjut", "Career Bank");
   click(screen);
   assert.match(find(screen).textContent, /Career Bank/);
+  checkPhone("Lanjut", "Draf CV");
   click(screen);
   assert.match(find(screen).textContent, /Dina Putri/);
+  checkPhone("Ulangi", "CleverCV");
   t.diagnostic("PASS manual phone walkthrough with reduced motion");
   const key = (selector, key) =>
     act(() => {
